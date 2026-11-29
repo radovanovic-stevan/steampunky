@@ -73,7 +73,7 @@
     B({ id: "tavern", name: "The Rusty Kettle", x: 10, y: 16, w: 5, d: 4, h: 28, wall: "#5a3e28", roof: { type: "gable", dir: "x", h: 14, color: "#8f4b35" }, door: { face: "x", v: 1.5 }, chim: [[1.2, 1.2, 24], [3.6, 2.8, 24]], sign: "mug", pipe: true, gear: { face: "y", u: 4.3, z: 19, r: 6, teeth: 9, speed: 0.6 } }),
     B({ id: "gaugeshed", name: "Steamwright Gauge Shed", x: 5, y: 10, w: 2, d: 2, h: 14, wall: "#5c6a64", roof: { type: "gable", dir: "y", h: 8, color: "#b06a3b" }, door: { face: "x", v: 0.5 }, chim: [[0.6, 1.3, 10]], gauge: true, pipe: true, plates: true }),
     B({ id: "clockshop", name: "Thimble Clockmaker's Shop", x: 22, y: 11, w: 2, d: 3, h: 18, wall: "#6a4e3a", roof: { type: "gable", dir: "y", h: 10, color: "#4f8a78" }, door: { face: "y", u: 0.5 }, chim: [[1.5, 0.7, 14]], sign: "gear", gear: { face: "x", v: 1.5, z: 12, r: 5, teeth: 8, speed: 1.1 }, pipe: true }),
-    B({ id: "dockoffice", name: "Harbour Master's Office", x: 23, y: 15, w: 2, d: 3, h: 16, wall: "#4a5a66", roof: { type: "gable", dir: "x", h: 9, color: "#8f4b35" }, door: { face: "y", u: 0.5 }, chim: [[1.4, 0.6, 12]], pipe: true, plates: true }),
+    B({ id: "dockoffice", name: "Harbour Master's Office", x: 23, y: 15, w: 2, d: 3, h: 16, wall: "#4a5a66", roof: { type: "gable", dir: "x", h: 9, color: "#8f4b35" }, door: { face: "y", u: 0.5 }, chim: [[1.4, 0.6, 12]], pipe: true, plates: true, beacon: true }),
     B({ id: "caskstore", name: "Barrow's Cask Store", x: 12, y: 22, w: 3, d: 3, h: 18, wall: "#6a3a26", roof: { type: "gable", dir: "y", h: 10, color: "#3a3632" }, door: { face: "x", v: 1.5 }, sign: "cask", pipe: true }),
     B({ id: "press", name: "Inkwell Print Shop", x: 4, y: 22, w: 3, d: 3, h: 20, wall: "#5a4a3e", roof: { type: "gable", dir: "y", h: 11, color: "#4f8a78" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 0.8, 16]], sign: "paper", gear: { face: "y", u: 1.6, z: 13, r: 5, teeth: 8, speed: 1.3 }, pipe: true }),
   ];
@@ -807,6 +807,19 @@
         lights.push({ x: bx, y: by - 21, r: 20, c: "170,220,255", a: 0.9 });
       }
     }
+    // brass signal lantern on the ridge, flashing red through the night for passing airships
+    if (b.beacon) {
+      const [tx, ty] = P(...ridge(0.3)); const hx = Math.round(tx), hy = Math.round(ty);
+      ctx.fillStyle = "#3a3632"; ctx.fillRect(hx, hy - 6, 1, 6);
+      ctx.fillStyle = "#8a6a2a"; ctx.fillRect(hx - 3, hy - 7, 7, 2);
+      const on = night && Math.floor(t * 1.2) % 2 === 0;
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(hx - 2, hy - 13, 5, 6);
+      ctx.fillStyle = on ? "#ff5a3a" : "#7a2a22"; ctx.fillRect(hx - 1, hy - 12, 3, 4);
+      ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.fillRect(hx - 1, hy - 12, 1, 1);
+      poly(ctx, [[hx - 3, hy - 13], [hx + 0.5, hy - 17], [hx + 4, hy - 13]], "#b06a3b", OUTLINE);
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(hx, hy - 19, 1, 2);
+      if (on) lights.push({ x: hx + 0.5, y: hy - 10, r: 26, c: "255,80,50", a: 0.95 });
+    }
     if (b.id === "tavern" && state.tavernOpen) {
       const [lx, ly] = P(x + w, y + doorA + 0.7, 15);
       ctx.fillStyle = "#ffcf6a"; ctx.fillRect(Math.round(lx) - 1, Math.round(ly) - 2, 3, 4);
@@ -1263,6 +1276,7 @@
     else pts.push([x + w / 2, y, top], [x + w / 2, y + d, top]);
     for (const c of b.chimneys) pts.push([c.x - 0.3, c.y - 0.3, c.z], [c.x + 0.3, c.y + 0.3, c.z]);
     if (b.awning) pts.push([x, y + d + 0.32, h - 6], [x + w, y + d + 0.32, h - 6]);
+    if (b.beacon) pts.push(r.dir === "x" ? [x + w * 0.3, y + d / 2, top + 9] : [x + w / 2, y + d * 0.3, top + 9]);
     // convex hull of the projected points (monotone chain)
     const q = pts.map(([a, c, z]) => P(a, c, z)).sort((a, c) => a[0] - c[0] || a[1] - c[1]);
     const cross = (o, a, c) => (a[0] - o[0]) * (c[1] - o[1]) - (a[1] - o[1]) * (c[0] - o[0]);
