@@ -76,6 +76,7 @@
     B({ id: "dockoffice", name: "Harbour Master's Office", x: 23, y: 15, w: 2, d: 3, h: 16, wall: "#4a5a66", roof: { type: "gable", dir: "x", h: 9, color: "#8f4b35" }, door: { face: "y", u: 0.5 }, chim: [[1.4, 0.6, 12]], pipe: true, plates: true, beacon: true }),
     B({ id: "caskstore", name: "Barrow's Cask Store", x: 12, y: 22, w: 3, d: 3, h: 18, wall: "#6a3a26", roof: { type: "gable", dir: "y", h: 10, color: "#3a3632" }, door: { face: "x", v: 1.5 }, sign: "cask", pipe: true }),
     B({ id: "press", name: "Inkwell Print Shop", x: 4, y: 22, w: 3, d: 3, h: 20, wall: "#5a4a3e", roof: { type: "gable", dir: "y", h: 11, color: "#4f8a78" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 0.8, 16]], sign: "paper", gear: { face: "y", u: 1.6, z: 13, r: 5, teeth: 8, speed: 1.3 }, pipe: true }),
+    B({ id: "glasshouse", name: "Wicklow Glasshouse", x: 23, y: 3, w: 3, d: 3, h: 15, wall: "#3e5a4c", roof: { type: "gable", dir: "x", h: 9, color: "#a9d4c8" }, door: { face: "y", u: 1.5 }, chim: [[0.5, 1.5, 9]], glass: true, pipe: true }),
   ];
   const byId = Object.fromEntries(buildings.map((b) => [b.id, b]));
   for (const b of buildings) {
@@ -188,6 +189,7 @@
       sched: [
         S("05:30", [{ lamps: "snuff" }, go("cottageN")], "Snuffing the street lamps"),
         S("07:50", [go("garden", { stay: 45, say: "Water for the cabbages", carry: "can" }), go("cottageN", { carry: null })], "Watering the vegetable patch"),
+        S("10:40", [go("glasshouse", { stay: 3, say: "Winter seedlings, snug as toast" }), go("glasshouse"), { wait: 50 }, go("cottageN")], "Tending the glasshouse seedlings"),
         S("13:30", [go("pigeons", { stay: 50, say: "Feeding the pigeons" }), go("clock"), { wait: 40 }, go("cottageN")], "Pigeons, then winding the clock"),
         S("18:40", [{ lamps: "light", carry: "pole" }, go("tavern", { carry: null })], "Lighting the street lamps"),
         S("22:45", [go("cottageN")], "Home to sleep"),
@@ -636,7 +638,7 @@
     const lit = wc === "#ffd27a" || wc === "#ffcf6a";
     const rows = b.windows === "tower" ? [14, 30, 46] : h > 26 ? [9, 20] : [9];
     const doorA = b.door.face === "y" ? b.door.u : b.door.v;
-    for (const face of ["y", "x"]) {
+    for (const face of b.glass ? [] : ["y", "x"]) {
       const len = face === "y" ? w : d;
       for (let a = 0.5; a < len; a += 1) {
         for (const z of rows) {
@@ -658,8 +660,23 @@
         }
       }
     }
+    // glasshouse: tall panes in iron frames with green seedlings showing through
+    if (b.glass) {
+      for (const face of ["y", "x"]) {
+        const len = face === "y" ? w : d;
+        for (let a = 0.25; a < len; a += 0.5) {
+          if (face === b.door.face && Math.abs(a - doorA) < 0.5) continue;
+          if (b.pipe && face === "x" && Math.abs(a - (d - 0.3)) < 0.3) continue;
+          faceQuad(b, face, a, 5, 0.42, h - 9, night ? (lit ? "#c8b070" : "#24323a") : "#7fa8a4");
+          const leaf = hash(b.x * 7 + a * 10, face === "y" ? 3 : 5);
+          faceQuad(b, face, a, 5, 0.42, 3 + leaf * 3, night ? "#1e3a24" : "#4f8a3a");
+          faceQuad(b, face, a - 0.1, 7 + leaf * 3, 0.14, 2, night ? "#264a2c" : "#6aa848");
+          faceQuad(b, face, a + 0.12, 5, 0.06, h - 9, "rgba(255,255,255,0.28)");
+        }
+      }
+    }
     // door
-    faceQuad(b, b.door.face, doorA, 3, 0.5, 12, "#3b2618", OUTLINE);
+    faceQuad(b, b.door.face, doorA, 3, 0.5, 12, b.glass ? "#2e4a3c" : "#3b2618", OUTLINE);
     faceQuad(b, b.door.face, doorA, 13, 0.56, 2, "#c9a54a");
     // striped canvas awning over the front, with iron brackets and a scalloped valance
     if (b.awning) {
@@ -772,6 +789,15 @@
       const [vx, vy] = P(x + w + 0.06, y + v, 12);
       ctx.strokeStyle = "#b8302a"; ctx.beginPath(); ctx.arc(vx + 3, vy, 2.5, 0, Math.PI * 2); ctx.stroke();
       const va = t * 0.4; ctx.beginPath(); ctx.moveTo(vx + 3 + Math.cos(va) * 2.5, vy + Math.sin(va) * 2.5); ctx.lineTo(vx + 3 - Math.cos(va) * 2.5, vy - Math.sin(va) * 2.5); ctx.stroke();
+    }
+    // iron glazing bars down the glass roof
+    if (b.glass && r.type === "gable" && r.dir === "x") {
+      ctx.strokeStyle = "rgba(40,60,50,0.75)";
+      for (let k = 0.5; k < w; k += 0.5) {
+        ctx.beginPath(); ctx.moveTo(...P(x + k, y + d + 0.1, h)); ctx.lineTo(...P(x + k, y + d / 2, h + rh)); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      for (let k = 0.75; k < w; k += 1) { const [gx, gy] = P(x + k, y + d * 0.75, h + rh / 2); ctx.fillRect(Math.round(gx), Math.round(gy) - 1, 1, 2); }
     }
     // ridge point used by roof gadgets
     const ridge = (f) => (r.dir === "x" ? [x + w * f, y + d / 2, h + rh] : [x + w / 2, y + d * f, h + rh]);
