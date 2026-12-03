@@ -113,6 +113,7 @@
   prop("watertower", 22, 5);
   prop("vegbed", 8, 22, { crop: "cabbage" }); prop("vegbed", 9, 22, { crop: "beans" }); prop("vegbed", 8, 23, { crop: "carrot" }); prop("vegbed", 9, 23, { crop: "cabbage" });
   prop("scarecrow", 10, 22);
+  prop("firtree", 12, 7);
   const lampSpots = [[6, 5], [14, 5], [6, 13], [8, 7], [14, 7], [8, 13], [14, 13], [6, 15], [14, 15], [16, 15], [20, 15], [21, 7], [4, 15], [2, 15]];
   const lamps = [];
   lampSpots.forEach(([x, y]) => { const p = { kind: "lamp", x, y, lit: false }; props.push(p); lamps.push(p); });
@@ -125,6 +126,7 @@
   for (const b of buildings) { const [x, y] = b.doorTile; walk[y][x] = true; }
   const nearWalk = (x, y) => [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && walk[b][a]);
   lamps.forEach((l) => (l.stand = nearWalk(l.x, l.y)));
+  props.forEach((p) => { if (p.kind === "firtree") p.lamp = lamps.find((l) => l.x === 14 && l.y === 7); });
 
   function bfs(sx, sy, tx, ty) {
     if (sx === tx && sy === ty) return [];
@@ -1125,6 +1127,38 @@
       ctx.fillStyle = "#d8b860"; ctx.fillRect(sx - 9 - lean, sy - 18, 1, 3); ctx.fillRect(sx + 9 + lean, sy - 18, 1, 3); ctx.fillRect(sx - 3, sy - 11, 1, 2); ctx.fillRect(sx + 3, sy - 11, 1, 2);
       ctx.fillStyle = "#d8c08a"; ctx.fillRect(sx - 2, sy - 25, 5, 5); ctx.fillStyle = "#2a1a10"; ctx.fillRect(sx - 1, sy - 23, 1, 1); ctx.fillRect(sx + 1, sy - 23, 1, 1);
       ctx.fillStyle = "#1a1a1e"; ctx.fillRect(sx - 3, sy - 26, 7, 1); ctx.fillRect(sx - 2 + lean, sy - 30, 5, 4); ctx.fillStyle = "#c9a54a"; ctx.fillRect(sx - 2 + lean, sy - 27, 5, 1);
+    } else if (p.kind === "firtree") {
+      // the square's winter fir in a riveted copper tub, hung with brass baubles and little lanterns that Pip lights with the street lamps
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+      box(x + 0.25, y + 0.25, 0, 0.5, 0.5, 6, "#a8602e", { top: "#3a2818" });
+      box(x + 0.23, y + 0.23, 5, 0.54, 0.54, 1, "#c9a54a");
+      const fx = Math.round(cx), fy = Math.round(cy) - 6;
+      ctx.fillStyle = "#4a3324"; ctx.fillRect(fx - 1, fy - 5, 3, 5);
+      const tiers = [[0, 13, 11], [9, 10, 10], [17, 7, 9], [24, 4, 8]];
+      for (const [z, r, h] of tiers) {
+        poly(ctx, [[fx - r, fy - 4 - z], [fx + 1, fy - 4 - z - h], [fx + r + 1, fy - 4 - z]], "#2f5a3a", OUTLINE);
+        poly(ctx, [[fx + 1, fy - 4 - z - h], [fx + r + 1, fy - 4 - z], [fx + 2, fy - 4 - z]], "#24482e");
+        ctx.fillStyle = "#4a7a4a"; ctx.fillRect(fx - r + 2, fy - 5 - z, Math.max(2, r - 3), 1);
+      }
+      // a garland of red ribbon
+      ctx.fillStyle = "#b8302a";
+      for (const [dx, dz] of [[-9, 2], [-6, 3], [-3, 4], [0, 5], [3, 6], [6, 7], [-5, 13], [-2, 14], [1, 15], [4, 16], [-2, 21], [1, 22]]) ctx.fillRect(fx + dx, fy - 4 - dz, 2, 1);
+      // lanterns: brass by day, glowing once Pip has lit the lamp at the corner of the square
+      const lit = p.lamp ? p.lamp.lit : isNight(m);
+      const spots = [[-8, 5], [6, 4], [-3, 9], [8, 10], [-6, 14], [4, 18], [-2, 20], [3, 25], [-1, 28]];
+      spots.forEach(([dx, dz], k) => {
+        const bx = fx + dx, by = fy - 4 - dz;
+        if (lit) {
+          const tw = Math.sin(t * 2.2 + k * 1.9) > -0.6;
+          ctx.fillStyle = tw ? (k % 3 === 0 ? "#ffb070" : "#ffe08a") : "#c98a3a"; ctx.fillRect(bx, by, 2, 2);
+          if (tw) lights.push({ x: bx + 1, y: by + 1, r: 7, c: "255,210,120", a: 0.55 });
+        } else {
+          ctx.fillStyle = k % 2 ? "#c9a54a" : "#a8602e"; ctx.fillRect(bx, by, 2, 2); ctx.fillStyle = "#f0d890"; ctx.fillRect(bx, by, 1, 1);
+        }
+      });
+      // a brass cog for a star at the top
+      gear(fx + 1, fy - 4 - 24 - 9, 3, 6, t * 0.4, "#c9a54a");
+      if (lit) lights.push({ x: fx + 1, y: fy - 37, r: 12, c: "255,220,140", a: 0.7 });
     } else if (p.kind === "mast") {
       const top = 66;
       const legs = [[x + 0.15, y + 0.15], [x + 0.85, y + 0.15], [x + 0.85, y + 0.85], [x + 0.15, y + 0.85]];
