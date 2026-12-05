@@ -152,9 +152,10 @@
     coal: [21, 14], yard: [4, 6], fountain: [10, 10], benchN: [11, 9], benchS: [11, 11], pigeons: [12, 10],
     mast: [18, 18], dock: [17, 17], market: [10, 11], crates: [20, 20], pump: [13, 9], watchspot: [10, 9], sundial: [12, 9], noticeboard: [9, 10], telegraph: [20, 14], watertower: [22, 6], flight: [10, 8], garden: [7, 22],
     catstep: [7, 8], catbench: [12, 9], catpigeons: [12, 9], catmarket: [11, 11],
+    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7],
   };
   const placeTile = (id) => (byId[id] ? byId[id].doorTile : id === "airship" ? places.mast : places[id]);
-  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", airship: "the airship" }[id] || id);
+  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", airship: "the airship" }[id] || id);
 
   // ---------------------------------------------------------------- townsfolk
   const S = (at, steps, label) => ({ at: hm(at), steps, label });
@@ -183,6 +184,7 @@
         S("10:00", [go("house1", { stay: 3, say: "Fresh bread!", carry: "bread" }), go("cottageN", { stay: 3, say: "Loaf for the lamplighter" }), go("tavern", { stay: 4, say: "Twelve loaves for the Kettle" }), go("house3", { stay: 3, say: "Fresh bread!" }), go("bakery", { carry: null })], "Delivering bread"),
         S("15:00", [go("market", { stay: 40, say: "Selling the last buns" }), go("bakery")], "Market stall"),
         S("18:00", [go("house2")], "Home for supper"),
+        S("18:45", [go("carolW", { stay: 40, say: "God rest ye merry, gentle stokers", carry: "songbook" }), go("house2", { carry: null })], "Carol singing at the winter fir"),
       ],
     },
     {
@@ -208,6 +210,7 @@
         S("14:00", [go("cottageN", { stay: 3, say: "Letter for Pip!", carry: "letter" }), go("bakery", { stay: 3, say: "Flour invoice" }), go("workshop", { stay: 3, say: "Strange parcel. It's ticking." }), go("post", { carry: null }), { loop: true }], "Afternoon round"),
         S("16:30", [go("telegraph", { stay: 8, say: "Tapping out the evening telegram" }), go("post")], "Sending the evening telegram"),
         S("17:30", [go("house3")], "Home for the evening"),
+        S("18:45", [go("carolE", { stay: 40, say: "Deck the boilers with boughs of holly", carry: "songbook" }), go("house3", { carry: null })], "Carol singing at the winter fir"),
       ],
     },
     {
@@ -247,6 +250,7 @@
         S("12:10", [go("benchN", { stay: 6, say: "Tea for the gauge talkers" }), go("kiosk")], "Tea to the bench"),
         S("14:25", [go("kiosk", { stay: 14, say: "One for the Captain, mind the steam", enter: false })], "Serving the Captain"),
         S("15:30", [go("market", { stay: 30, say: "Hot tea, two pennies" }), go("kiosk")], "Tea in the square"),
+        S("18:45", [go("carolS", { stay: 30, say: "Fa la la, and a pot of tea", carry: "songbook" }), go("kiosk", { carry: null })], "Carol singing at the winter fir"),
         S("19:30", [go("tavern", { stay: 40, say: "A pot of tea, Fergus" }), go("kiosk")], "A quiet evening at the Kettle"),
         S("21:30", [go("kiosk")], "Home to sleep"),
       ],
@@ -1273,6 +1277,20 @@
       ctx.fillStyle = "#e0c060"; ctx.fillRect(wx, wy, 3, 3);
       ctx.fillStyle = "#f3ead0"; ctx.fillRect(wx + 1, wy + 1, 1, 1);
       if (!walking && Math.floor(t * 2) % 2) { ctx.fillStyle = "#fff4c0"; ctx.fillRect(wx + 3, wy - 1, 1, 1); }
+    }
+    if (p.carry === "songbook") {
+      // a red carol book; walking it is tucked in the hand, standing it is held open and little notes drift up from the singer
+      if (walking) { ctx.fillStyle = "#8a2420"; ctx.fillRect(hx, y - 8, 3, 3); }
+      else {
+        const t = performance.now() / 1000;
+        const bx = p.face > 0 ? x + 2 : x - 5;
+        ctx.fillStyle = "#8a2420"; ctx.fillRect(bx, y - 11, 5, 3);
+        ctx.fillStyle = "#f3e6c8"; ctx.fillRect(bx, y - 12, 2, 2); ctx.fillRect(bx + 3, y - 12, 2, 2);
+        ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx + 2, y - 12, 1, 3);
+        const ph = (t * 0.6 + (p.x + p.y) * 0.37) % 1;
+        const nx = Math.round(x + (p.face > 0 ? 3 : -3) + Math.sin(ph * 6.3) * 2), ny = Math.round(y - 20 - ph * 10);
+        ctx.fillStyle = `rgba(255,230,160,${(1 - ph).toFixed(2)})`; ctx.fillRect(nx, ny, 2, 2); ctx.fillRect(nx + 1, ny - 3, 1, 3);
+      }
     }
     if (p.carry === "sack") { ctx.fillStyle = "#a89070"; ctx.fillRect(hx, y - 10, 4, 5); }
     if (p.carry === "pole") { ctx.fillStyle = "#6b4a2a"; ctx.fillRect(hx + 1, y - 24, 1, 18); ctx.fillStyle = "#ffb040"; ctx.fillRect(hx, y - 25, 3, 2); if (isNight(state.min % 1440)) lights.push({ x: hx + 1, y: y - 24, r: 10, c: "255,180,80", a: 0.8 }); }
