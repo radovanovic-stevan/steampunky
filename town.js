@@ -77,6 +77,7 @@
     B({ id: "caskstore", name: "Barrow's Cask Store", x: 12, y: 22, w: 3, d: 3, h: 18, wall: "#6a3a26", roof: { type: "gable", dir: "y", h: 10, color: "#3a3632" }, door: { face: "x", v: 1.5 }, sign: "cask", pipe: true }),
     B({ id: "press", name: "Inkwell Print Shop", x: 4, y: 22, w: 3, d: 3, h: 20, wall: "#5a4a3e", roof: { type: "gable", dir: "y", h: 11, color: "#4f8a78" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 0.8, 16]], sign: "paper", gear: { face: "y", u: 1.6, z: 13, r: 5, teeth: 8, speed: 1.3 }, pipe: true }),
     B({ id: "glasshouse", name: "Wicklow Glasshouse", x: 23, y: 3, w: 3, d: 3, h: 15, wall: "#3e5a4c", roof: { type: "gable", dir: "x", h: 9, color: "#a9d4c8" }, door: { face: "y", u: 1.5 }, chim: [[0.5, 1.5, 9]], glass: true, pipe: true }),
+    B({ id: "sweephouse", name: "Sootworth Sweep's House", x: 24, y: 11, w: 2, d: 3, h: 20, wall: "#4a3a34", roof: { type: "gable", dir: "y", h: 10, color: "#3a3632" }, door: { face: "y", u: 0.5 }, chim: [[1.4, 0.7, 16], [1.4, 2.3, 16]], sign: "brush", pipe: true }),
   ];
   const byId = Object.fromEntries(buildings.map((b) => [b.id, b]));
   for (const b of buildings) {
@@ -295,6 +296,19 @@
       ],
     },
     {
+      id: "silas", name: "Silas Sootworth", role: "Chimney sweep", home: "sweephouse",
+      look: { coat: "#26221f", trim: "#6a5e54", skin: "#c9a084", hair: "#1e1814", hat: "tophat" },
+      sched: [
+        S("06:45", [go("bakery", { stay: 8, say: "A bun to wash the soot down" }), go("sweephouse")], "A bun at the bakery"),
+        S("08:15", [go("house1", { stay: 10, say: "Sweeping the Cogsworth flue", carry: "brush", act: "sweep", enter: false }), go("bakery", { stay: 12, say: "Oven flues want it most of all", act: "sweep", enter: false }), go("house2", { stay: 8, say: "Sweep, sweep, chimney sweep", act: "sweep", enter: false }), go("house3", { stay: 8, say: "Mind your parlour, Miss Quill", act: "sweep", enter: false }), go("press", { stay: 8, say: "Ink smoke and soot, a fine pair", act: "sweep", enter: false }), go("sweephouse", { carry: null })], "Sweeping the west end chimneys"),
+        S("11:50", [go("benchS", { stay: 30, say: "Bread and dripping, black thumbs" }), go("sweephouse")], "Lunch on the bench"),
+        S("13:20", [go("cottageN", { stay: 8, say: "A clean flue for the lamplighter", carry: "brush", act: "sweep", enter: false }), go("cottageNE", { stay: 8, say: "Mind the soot, Miss Steamwright", act: "sweep", enter: false }), go("clockshop", { stay: 8, say: "Not a speck on your springs, Mr Thimble", act: "sweep", enter: false }), go("tavern", { stay: 12, say: "Two chimneys at the Kettle, double rate", act: "sweep", enter: false }), go("sweephouse", { carry: null })], "Sweeping the east end chimneys"),
+        S("16:30", [go("pump", { stay: 10, say: "Scrubbing off the day's soot" }), go("sweephouse")], "Washing at the pump"),
+        S("19:00", [go("tavern", { stay: 90, say: "Shake a sweep's hand for luck" }), go("sweephouse")], "An evening at the Kettle"),
+        S("21:30", [go("sweephouse")], "Home to sleep"),
+      ],
+    },
+    {
       id: "rook", name: "Captain Rook", role: "Airship captain", home: "airship",
       look: { coat: "#2b3550", trim: "#d9a441", skin: "#c99a74", hair: "#2a2a2a", hat: "tophat", beard: true },
       sched: [
@@ -354,6 +368,7 @@
     if (s.act === "open") state.tavernOpen = true;
     if (s.act === "close") state.tavernOpen = false;
     if (s.act === "boom") boom(s.big);
+    if (s.act === "sweep" && byId[s.go]) byId[s.go].chimneys.forEach((c) => puff(c, 9, "#2a2624", 1.4));
     if (s.act === "tower") { state.tower = 1; const w = props.find((q) => q.kind === "watertower"); puff({ x: w.x + 0.5, y: w.y + 0.5, z: 66 }, 10, "#e4e0d8"); }
   }
 
@@ -706,6 +721,7 @@
       if (b.sign === "letter") { ctx.fillStyle = "#f3e6c8"; ctx.fillRect(sx + 1, sy + 1, 6, 4); ctx.fillStyle = "#7a2f3a"; ctx.fillRect(sx + 3, sy + 2, 2, 2); }
       if (b.sign === "cask") { ctx.fillStyle = "#8a5a32"; ctx.fillRect(sx + 1, sy, 5, 5); ctx.fillStyle = "#c9a54a"; ctx.fillRect(sx + 1, sy + 1, 5, 1); ctx.fillRect(sx + 1, sy + 3, 5, 1); }
       if (b.sign === "paper") { ctx.fillStyle = "#f3e6c8"; ctx.fillRect(sx + 1, sy, 6, 5); ctx.fillStyle = "#3b2618"; ctx.fillRect(sx + 2, sy + 1, 4, 1); ctx.fillRect(sx + 2, sy + 3, 2, 1); ctx.fillRect(sx + 5, sy + 3, 1, 1); }
+      if (b.sign === "brush") { ctx.fillStyle = "#8a6a4a"; ctx.fillRect(sx + 1, sy + 4, 4, 1); ctx.fillStyle = "#1e1a18"; ctx.fillRect(sx + 4, sy, 3, 5); ctx.fillRect(sx + 3, sy + 1, 5, 3); ctx.fillStyle = "#c9a54a"; ctx.fillRect(sx + 3, sy + 4, 1, 1); }
       if (b.sign === "gear") { const save = ctx.lineWidth; gear(sx + 3.5, sy + 2.5, 3, 6, t, "#c9a54a"); ctx.lineWidth = save; }
     }
     // roof
@@ -1291,6 +1307,14 @@
         const nx = Math.round(x + (p.face > 0 ? 3 : -3) + Math.sin(ph * 6.3) * 2), ny = Math.round(y - 20 - ph * 10);
         ctx.fillStyle = `rgba(255,230,160,${(1 - ph).toFixed(2)})`; ctx.fillRect(nx, ny, 2, 2); ctx.fillRect(nx + 1, ny - 3, 1, 3);
       }
+    }
+    if (p.carry === "brush") {
+      // a chimney sweep's rods and round black brush, carried over the shoulder; standing he twirls it so the bristles flick
+      const t = performance.now() / 1000, tw = walking ? 0 : Math.round(Math.sin(t * 6));
+      const bx = p.face > 0 ? x + 3 : x - 4;
+      ctx.fillStyle = "#8a6a4a"; ctx.fillRect(bx, y - 22, 1, 15);
+      ctx.fillStyle = "#1e1a18"; ctx.fillRect(bx - 2 + tw, y - 25, 5, 3); ctx.fillRect(bx - 1, y - 26, 3, 5);
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx, y - 22, 1, 1);
     }
     if (p.carry === "sack") { ctx.fillStyle = "#a89070"; ctx.fillRect(hx, y - 10, 4, 5); }
     if (p.carry === "pole") { ctx.fillStyle = "#6b4a2a"; ctx.fillRect(hx + 1, y - 24, 1, 18); ctx.fillStyle = "#ffb040"; ctx.fillRect(hx, y - 25, 3, 2); if (isNight(state.min % 1440)) lights.push({ x: hx + 1, y: y - 24, r: 10, c: "255,180,80", a: 0.8 }); }
