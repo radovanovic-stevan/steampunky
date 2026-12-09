@@ -20,7 +20,7 @@ low-resolution canvas and scaled up as pixel art, with no image files and no bui
 | Silas Sootworth, chimney sweep | Buys a bun at the bakery at 6:45, sweeps the west end chimneys from 8:15 and the east end from 13:20 in clouds of soot, scrubs up at the pump at 16:30 and spends the evening at The Rusty Kettle |
 | Captain Rook, airship captain | Arrives by airship at 10:00, signs the harbour book at the Harbour Master's Office, has his pocket watch checked by Ignatius at the fountain at 13:00, and leaves at 16:00 with tea at the kiosk before he goes |
 
-There's also a steam tram, an hourly bell, a day/night cycle and smoke from every chimney.
+There's also a steam tram with an open-top trailer car, an hourly bell, a day/night cycle and smoke from every chimney.
 
 ## Controls
 

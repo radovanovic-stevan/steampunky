@@ -1213,6 +1213,39 @@
     if (isNight(m)) { const [hx, hy] = P(tram.dir > 0 ? x + 1.6 : x, y + 0.32, 6); lights.push({ x: hx, y: hy, r: 26, c: "255,230,170", a: 0.9 }); }
   }
 
+  // open-top trailer car coupled to the west end of the tram: pulled going east, pushed going west
+  const TRAILER = { len: 1.3, gap: 0.12 };
+  const trailerX = () => tram.x - 0.8 - TRAILER.gap - TRAILER.len;
+  function drawTrailer(m) {
+    const x = trailerX(), y = 14.2, L = TRAILER.len, D = 0.6;
+    poly(ctx, [P(x, y), P(x + L, y), P(x + L, y + D), P(x, y + D)], "rgba(0,0,0,0.25)");
+    // coupling bar to the motor car
+    { const [a, b] = P(x + L, y + 0.3, 4), [a2, b2] = P(x + L + TRAILER.gap + 0.02, y + 0.3, 4); ctx.strokeStyle = "#2a2a2e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a2, b2); ctx.stroke(); ctx.lineWidth = 1; }
+    box(x, y, 2, L, D, 5, "#2f5a4a");
+    box(x - 0.03, y - 0.03, 7, L + 0.06, D + 0.06, 1, "#c9a54a");
+    // two wooden cross benches with a passenger or two, back rail first
+    const day = Math.floor(state.min / 1440), lit = isNight(m);
+    const coats = ["#6a3a4a", "#3e4a6a", "#5a4a32", "#4a5a3e"], hats = ["#2a2420", "#4a2e22", "#3a3632"];
+    for (const [k, bx] of [[0, 0.3], [1, 0.85]]) {
+      box(x + bx, y + 0.08, 8, 0.1, D - 0.16, 4, "#7a5434");
+      for (const [j, by] of [[0, 0.18], [1, 0.4]]) {
+        if (hash(day * 7 + k * 3 + j, 11) < 0.45) continue;
+        const [px, py] = P(x + bx + 0.16, y + by + 0.06, 8);
+        const c = coats[Math.floor(hash(day + k, j + 5) * coats.length)];
+        ctx.fillStyle = c; ctx.fillRect(Math.round(px) - 1, Math.round(py) - 5, 3, 5);
+        ctx.fillStyle = "#e0b48a"; ctx.fillRect(Math.round(px) - 1, Math.round(py) - 7, 3, 2);
+        ctx.fillStyle = hats[Math.floor(hash(k + 2, day + j) * hats.length)]; ctx.fillRect(Math.round(px) - 1, Math.round(py) - 9, 3, 2);
+      }
+    }
+    // brass railing posts along the open sides
+    for (const ux of [0.04, L / 2, L - 0.04]) for (const vy of [0.04, D - 0.04]) {
+      const [a, b] = P(x + ux, y + vy, 8), [, b2] = P(x + ux, y + vy, 13); ctx.fillStyle = "#c9a54a"; ctx.fillRect(Math.round(a), Math.round(b2), 1, Math.round(b - b2));
+    }
+    for (const vy of [0.04, D - 0.04]) { const [a, b] = P(x + 0.04, y + vy, 13), [a2, b2] = P(x + L - 0.04, y + vy, 13); ctx.strokeStyle = "#e0c06a"; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a2, b2); ctx.stroke(); }
+    for (const wx of [x + 0.25, x + L - 0.25]) { const [a, b] = P(wx, y + D, 2); ctx.fillStyle = "#2a2a2e"; ctx.beginPath(); ctx.arc(a, b, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#c9a54a"; ctx.fillRect(Math.round(a) - 0.5, Math.round(b) - 0.5, 1, 1); }
+    if (lit) { const [lx, ly] = P(x + 0.02, y + 0.3, 9); ctx.fillStyle = "#ff6a4a"; ctx.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 2, 2); lights.push({ x: lx, y: ly, r: 10, c: "255,90,60", a: 0.6 }); }
+  }
+
   function drawPerson(p) {
     const [fx, fy] = P(p.x, p.y);
     const x = Math.round(fx), y = Math.round(fy);
@@ -1462,6 +1495,7 @@
     for (const p of props) items.push({ x0: p.x + 0.1, y0: p.y + 0.1, x1: p.x + 0.9, y1: p.y + 0.9, h: p.kind === "mast" || p.kind === "watertower" ? 80 : 40, draw: () => drawProp(p, m, t) });
     for (const p of people) if (!p.inside) items.push({ x0: p.x - 0.15, y0: p.y - 0.15, x1: p.x + 0.15, y1: p.y + 0.15, h: 24, draw: () => drawPerson(p) });
     items.push({ x0: tram.x - 0.8, y0: 14.18, x1: tram.x + 0.8, y1: 14.82, h: 30, draw: () => drawTram(m) });
+    items.push({ x0: trailerX(), y0: 14.2, x1: trailerX() + TRAILER.len, y1: 14.8, h: 16, draw: () => drawTrailer(m) });
     for (const q of pipePieces) items.push({ x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1, h: PIPE_Z + 6, draw: () => drawPipe(q) });
     for (const it of items) {
       const l = P(it.x0, it.y1)[0], r = P(it.x1, it.y0)[0], b = P(it.x1, it.y1)[1], top = P(it.x0, it.y0, it.h)[1];
