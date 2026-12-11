@@ -65,7 +65,7 @@
     B({ id: "boiler", name: "Boiler House", x: 16, y: 1, w: 4, d: 5, h: 34, wall: "#5a2e22", roof: { type: "gable", dir: "y", h: 12, color: "#3a3632" }, door: { face: "y", u: 1.5 }, stack: { u: 1.2, v: 1.2, h: 92 }, gear: { face: "y", u: 3.1, z: 20, r: 9, teeth: 12, speed: -0.9 }, gauge: true, ports: true, plates: true, pipe: true }),
     B({ id: "cottageNE", name: "Engineer's Cottage", x: 20, y: 3, w: 2, d: 3, h: 18, wall: "#6b4a30", roof: { type: "gable", dir: "y", h: 10, color: "#b06a3b" }, door: { face: "y", u: 0.5 }, chim: [[1.5, 0.7, 16]], horn: true }),
     B({ id: "bakery", name: "Bunsworth Bakery", x: 3, y: 7, w: 4, d: 3, h: 22, wall: "#a8784e", roof: { type: "gable", dir: "x", h: 12, color: "#8f4b35" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 1.2, 18]], sign: "loaf", pipe: true, gear: { face: "y", u: 3.2, z: 14, r: 5, teeth: 8, speed: 0.8 } }),
-    B({ id: "house1", name: "Cogsworth House", x: 1, y: 11, w: 3, d: 3, h: 20, wall: "#7a5038", roof: { type: "gable", dir: "x", h: 12, color: "#4f8a78" }, door: { face: "y", u: 1.5 }, chim: [[2.4, 0.8, 16]], turbine: true, pipe: true }),
+    B({ id: "house1", name: "Cogsworth House", x: 1, y: 11, w: 3, d: 3, h: 20, wall: "#7a5038", roof: { type: "gable", dir: "x", h: 12, color: "#4f8a78" }, door: { face: "y", u: 1.5 }, chim: [[2.4, 0.8, 16]], turbine: true, pipe: true, scope: true }),
     B({ id: "post", name: "Pneumatic Post Office", x: 16, y: 10, w: 4, d: 4, h: 26, wall: "#4e5a5e", roof: { type: "flat", h: 4, color: "#3a3632" }, door: { face: "y", u: 1.5 }, tubes: true, sign: "letter", ports: true, plates: true }),
     B({ id: "house2", name: "Bunsworth House", x: 4, y: 16, w: 3, d: 3, h: 20, wall: "#9a6440", roof: { type: "gable", dir: "y", h: 12, color: "#3a3632" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 2.2, 16]], pipe: true }),
     B({ id: "house3", name: "Postmistress's House", x: 4, y: 19, w: 3, d: 3, h: 20, wall: "#5e6466", roof: { type: "gable", dir: "y", h: 12, color: "#b06a3b" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 0.8, 16]], horn: true, plates: true }),
@@ -868,6 +868,21 @@
       ctx.fillStyle = "#c9a54a"; ctx.fillRect(hx, hy - 19, 1, 2);
       if (on) lights.push({ x: hx + 0.5, y: hy - 10, r: 26, c: "255,80,50", a: 0.95 });
     }
+    // Ada's brass star telescope on the ridge: parked low by day, sweeping the sky at night
+    if (b.scope) {
+      const [tx, ty] = P(...ridge(0.6)); const hx = Math.round(tx), hy = Math.round(ty);
+      ctx.fillStyle = "#3a3632"; ctx.fillRect(hx - 2, hy - 1, 5, 1); ctx.fillRect(hx, hy - 6, 1, 6);
+      ctx.fillStyle = "#8a6a2a"; ctx.fillRect(hx - 1, hy - 7, 3, 2);
+      const a = night ? -1.05 + Math.sin(t * 0.25) * 0.35 : -0.32, ca = Math.cos(a), sa = Math.sin(a);
+      const px = hx + 0.5, py = hy - 7, e = [px - ca * 4, py - sa * 4], o = [px + ca * 9, py + sa * 9];
+      ctx.lineCap = "round";
+      for (const [lw, col] of [[4, "#2a1a10"], [2, "#d9a441"]]) { ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(...e); ctx.lineTo(...o); ctx.stroke(); }
+      ctx.lineWidth = 1; ctx.lineCap = "butt";
+      ctx.fillStyle = "#b06a3b"; ctx.fillRect(Math.round(px + ca * 3) - 1, Math.round(py + sa * 3) - 1, 2, 2);
+      ctx.fillStyle = "#3a3632"; ctx.fillRect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 2, 2);
+      ctx.fillStyle = night ? "#cfe8ff" : "#7fa8a4"; ctx.fillRect(Math.round(o[0]), Math.round(o[1]) - 1, 2, 2);
+      if (night) lights.push({ x: o[0] + 1, y: o[1], r: 6, c: "190,225,255", a: 0.5 });
+    }
     if (b.id === "tavern" && state.tavernOpen) {
       const [lx, ly] = P(x + w, y + doorA + 0.7, 15);
       ctx.fillStyle = "#ffcf6a"; ctx.fillRect(Math.round(lx) - 1, Math.round(ly) - 2, 3, 4);
@@ -1411,6 +1426,7 @@
     else pts.push([x + w / 2, y, top], [x + w / 2, y + d, top]);
     for (const c of b.chimneys) pts.push([c.x - 0.3, c.y - 0.3, c.z], [c.x + 0.3, c.y + 0.3, c.z]);
     if (b.awning) pts.push([x, y + d + 0.32, h - 6], [x + w, y + d + 0.32, h - 6]);
+    if (b.scope) pts.push(r.dir === "x" ? [x + w * 0.6, y + d / 2, top + 14] : [x + w / 2, y + d * 0.6, top + 14]);
     if (b.beacon) pts.push(r.dir === "x" ? [x + w * 0.3, y + d / 2, top + 9] : [x + w / 2, y + d * 0.3, top + 9]);
     // convex hull of the projected points (monotone chain)
     const q = pts.map(([a, c, z]) => P(a, c, z)).sort((a, c) => a[0] - c[0] || a[1] - c[1]);
