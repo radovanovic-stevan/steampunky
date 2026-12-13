@@ -115,6 +115,7 @@
   prop("vegbed", 8, 22, { crop: "cabbage" }); prop("vegbed", 9, 22, { crop: "beans" }); prop("vegbed", 8, 23, { crop: "carrot" }); prop("vegbed", 9, 23, { crop: "cabbage" });
   prop("scarecrow", 10, 22);
   prop("firtree", 12, 7);
+  prop("brazier", 14, 11);
   const lampSpots = [[6, 5], [14, 5], [6, 13], [8, 7], [14, 7], [8, 13], [14, 13], [6, 15], [14, 15], [16, 15], [20, 15], [21, 7], [4, 15], [2, 15]];
   const lamps = [];
   lampSpots.forEach(([x, y]) => { const p = { kind: "lamp", x, y, lit: false }; props.push(p); lamps.push(p); });
@@ -153,10 +154,11 @@
     coal: [21, 14], yard: [4, 6], fountain: [10, 10], benchN: [11, 9], benchS: [11, 11], pigeons: [12, 10],
     mast: [18, 18], dock: [17, 17], market: [10, 11], crates: [20, 20], pump: [13, 9], watchspot: [10, 9], sundial: [12, 9], noticeboard: [9, 10], telegraph: [20, 14], watertower: [22, 6], flight: [10, 8], garden: [7, 22],
     catstep: [7, 8], catbench: [12, 9], catpigeons: [12, 9], catmarket: [11, 11],
-    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7],
+    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12],
   };
+  const brazierLit = (m) => m >= 14 * 60 && m < 23 * 60;
   const placeTile = (id) => (byId[id] ? byId[id].doorTile : id === "airship" ? places.mast : places[id]);
-  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", airship: "the airship" }[id] || id);
+  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", airship: "the airship" }[id] || id);
 
   // ---------------------------------------------------------------- townsfolk
   const S = (at, steps, label) => ({ at: hm(at), steps, label });
@@ -237,6 +239,7 @@
       sched: [
         S("01:00", [{ act: "close" }, go("tavern")], "Closing up and sleeping"),
         S("09:30", [go("bakery", { stay: 6, say: "Morning, Barnaby!" }), go("dock", { stay: 10, say: "Checking the cask delivery", carry: "cask" }), go("caskstore", { stay: 8, say: "Stacking the casks to settle", carry: null }), go("tavern")], "Buying bread and casks"),
+        S("14:00", [go("chestnuts", { stay: 75, say: "Hot chestnuts, a penny a bag", carry: "chestnuts" }), go("tavern", { carry: null })], "Roasting chestnuts in the square"),
         S("15:45", [go("noticeboard", { stay: 8, say: "Mutton stew tonight, a penny a bowl", enter: false }), go("tavern")], "Pinning up the menu"),
         S("16:45", [go("tavern"), { act: "open" }, go("crates", { stay: 5, say: "The Rusty Kettle is open!" }), go("tavern")], "Opening the tavern"),
       ],
@@ -1194,6 +1197,32 @@
       // a brass cog for a star at the top
       gear(fx + 1, fy - 4 - 24 - 9, 3, 6, t * 0.4, "#c9a54a");
       if (lit) lights.push({ x: fx + 1, y: fy - 37, r: 12, c: "255,220,140", a: 0.7 });
+    } else if (p.kind === "brazier") {
+      // Fergus's chestnut brazier: an iron fire basket on three legs with a pierced roasting pan, lit from two till eleven
+      const lit = brazierLit(m);
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      const bx = Math.round(cx), by = Math.round(cy);
+      ctx.fillStyle = "#2a2622";
+      ctx.fillRect(bx - 6, by - 10, 1, 9); ctx.fillRect(bx + 5, by - 10, 1, 9); ctx.fillRect(bx, by - 9, 1, 11);
+      ctx.fillRect(bx - 7, by - 1, 2, 1); ctx.fillRect(bx + 5, by - 1, 2, 1); ctx.fillRect(bx - 1, by + 2, 3, 1);
+      // the fire basket
+      ctx.fillStyle = "#3a3430"; ctx.beginPath(); ctx.ellipse(bx, by - 12, 8, 4, 0, 0, Math.PI); ctx.fill();
+      ctx.fillRect(bx - 8, by - 16, 16, 4);
+      ctx.fillStyle = "#4a423c"; for (let k = -6; k <= 6; k += 3) ctx.fillRect(bx + k, by - 16, 1, 6);
+      const glow = lit ? 0.75 + 0.25 * Math.sin(t * 3.1) : 0;
+      ctx.fillStyle = lit ? (glow > 0.8 ? "#ffb040" : "#e8702a") : "#2a2622";
+      ctx.beginPath(); ctx.ellipse(bx, by - 16, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+      if (lit) { ctx.fillStyle = "#ffe08a"; for (let k = 0; k < 4; k++) ctx.fillRect(bx - 4 + Math.round(hash(k, 7) * 8), by - 17 + Math.round(hash(7, k) * 2), 1, 1); }
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx - 8, by - 17, 16, 1);
+      // the roasting pan with its long handle and a heap of chestnuts
+      ctx.fillStyle = "#1e1c1a"; ctx.beginPath(); ctx.ellipse(bx + 1, by - 19, 5, 2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(bx + 5, by - 21, 6, 1); ctx.fillStyle = "#6b4a2a"; ctx.fillRect(bx + 9, by - 22, 3, 1);
+      ctx.fillStyle = "#7a4022"; for (const [dx, dy] of [[-2, -20], [0, -21], [2, -20], [1, -19], [-1, -19], [3, -21]]) ctx.fillRect(bx + dx, by + dy, 1, 1);
+      ctx.fillStyle = "#b8703a"; ctx.fillRect(bx, by - 21, 1, 1);
+      // a little painted board hung from the leg: a brown chestnut on cream
+      ctx.fillStyle = "#e8dcc0"; ctx.fillRect(bx - 10, by - 9, 5, 4); ctx.strokeStyle = "#6b4a2a"; ctx.strokeRect(bx - 10.5, by - 9.5, 6, 5);
+      ctx.fillStyle = "#7a4022"; ctx.fillRect(bx - 9, by - 8, 3, 2); ctx.fillStyle = "#e8dcc0"; ctx.fillRect(bx - 9, by - 8, 1, 1);
+      if (lit) lights.push({ x: bx, y: by - 16, r: 22, c: "255,150,70", a: 0.85 * glow });
     } else if (p.kind === "mast") {
       const top = 66;
       const legs = [[x + 0.15, y + 0.15], [x + 0.85, y + 0.15], [x + 0.85, y + 0.85], [x + 0.15, y + 0.85]];
@@ -1364,6 +1393,7 @@
       ctx.fillStyle = "#1e1a18"; ctx.fillRect(bx - 2 + tw, y - 25, 5, 3); ctx.fillRect(bx - 1, y - 26, 3, 5);
       ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx, y - 22, 1, 1);
     }
+    if (p.carry === "chestnuts") { ctx.fillStyle = "#c9b08a"; ctx.fillRect(hx, y - 9, 3, 4); ctx.fillStyle = "#6a3a1e"; ctx.fillRect(hx, y - 10, 1, 1); ctx.fillRect(hx + 2, y - 10, 1, 1); }
     if (p.carry === "sack") { ctx.fillStyle = "#a89070"; ctx.fillRect(hx, y - 10, 4, 5); }
     if (p.carry === "pole") { ctx.fillStyle = "#6b4a2a"; ctx.fillRect(hx + 1, y - 24, 1, 18); ctx.fillStyle = "#ffb040"; ctx.fillRect(hx, y - 25, 3, 2); if (isNight(state.min % 1440)) lights.push({ x: hx + 1, y: y - 24, r: 10, c: "255,180,80", a: 0.8 }); }
     if (p.carry === "ornithopter") {
@@ -1703,6 +1733,7 @@
       }
       if (Math.random() < realDt * 1.2) { const g = grates[Math.floor(Math.random() * grates.length)]; puff({ x: g.x, y: g.y, z: 0 }, 3, "#e8e4dc", 0.5); }
       for (const b of buildings) if (!state.walls && b.valve && Math.random() < realDt * 0.08) puff(b.valve, 4, "#efe8dc", 0.7);
+      for (const p of props) if (p.kind === "brazier" && brazierLit(state.min % 1440) && Math.random() < realDt * 0.9) puff({ x: p.x + 0.5, y: p.y + 0.5, z: 22 }, 1, "#b8b0a4", 0.4);
       for (const p of props) if (p.kind === "valve" && Math.random() < realDt * 0.15) puff({ x: p.x + 0.7, y: p.y + 0.3, z: 16 }, 3, "#efe8dc", 0.6);
       if (Math.random() < realDt * 0.25) { const q = pipePieces[Math.floor(Math.random() * pipePieces.length)]; puff({ x: q.p0[0], y: q.p0[1], z: PIPE_Z }, 2, "#efe8dc", 0.4); }
     }
