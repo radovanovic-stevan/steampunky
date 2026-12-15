@@ -66,7 +66,7 @@
     B({ id: "cottageNE", name: "Engineer's Cottage", x: 20, y: 3, w: 2, d: 3, h: 18, wall: "#6b4a30", roof: { type: "gable", dir: "y", h: 10, color: "#b06a3b" }, door: { face: "y", u: 0.5 }, chim: [[1.5, 0.7, 16]], horn: true }),
     B({ id: "bakery", name: "Bunsworth Bakery", x: 3, y: 7, w: 4, d: 3, h: 22, wall: "#a8784e", roof: { type: "gable", dir: "x", h: 12, color: "#8f4b35" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 1.2, 18]], sign: "loaf", pipe: true, gear: { face: "y", u: 3.2, z: 14, r: 5, teeth: 8, speed: 0.8 } }),
     B({ id: "house1", name: "Cogsworth House", x: 1, y: 11, w: 3, d: 3, h: 20, wall: "#7a5038", roof: { type: "gable", dir: "x", h: 12, color: "#4f8a78" }, door: { face: "y", u: 1.5 }, chim: [[2.4, 0.8, 16]], turbine: true, pipe: true, scope: true }),
-    B({ id: "post", name: "Pneumatic Post Office", x: 16, y: 10, w: 4, d: 4, h: 26, wall: "#4e5a5e", roof: { type: "flat", h: 4, color: "#3a3632" }, door: { face: "y", u: 1.5 }, tubes: true, sign: "letter", ports: true, plates: true }),
+    B({ id: "post", name: "Pneumatic Post Office", x: 16, y: 10, w: 4, d: 4, h: 26, wall: "#4e5a5e", roof: { type: "flat", h: 4, color: "#3a3632" }, door: { face: "y", u: 1.5 }, tubes: true, sign: "letter", ports: true, plates: true, balloon: true }),
     B({ id: "house2", name: "Bunsworth House", x: 4, y: 16, w: 3, d: 3, h: 20, wall: "#9a6440", roof: { type: "gable", dir: "y", h: 12, color: "#3a3632" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 2.2, 16]], pipe: true }),
     B({ id: "house3", name: "Postmistress's House", x: 4, y: 19, w: 3, d: 3, h: 20, wall: "#5e6466", roof: { type: "gable", dir: "y", h: 12, color: "#b06a3b" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 0.8, 16]], horn: true, plates: true }),
     B({ id: "kiosk", name: "Fenwick Tea Kiosk", x: 4, y: 12, w: 2, d: 2, h: 16, wall: "#7b5a3c", roof: { type: "gable", dir: "x", h: 9, color: "#4f8a78" }, door: { face: "y", u: 0.5 }, chim: [[1.3, 0.6, 12]], sign: "mug", pipe: true, awning: true }),
@@ -793,6 +793,14 @@
       const k = (t * 0.6) % 1, [ax, ay] = P(x + w, y + 0.6, 6 + k * (h + 12));
       ctx.fillStyle = "#e8c890"; ctx.fillRect(Math.round(ax) - 1, Math.round(ay) - 2, 3, 4);
     }
+    // winch drum on the roof for Odette's post balloon
+    if (b.balloon) {
+      const a = postBalloonAnchor(b);
+      box(a[0] - 0.3, a[1] - 0.25, h + 3, 0.6, 0.5, 2, "#4a4a52");
+      const [wx, wy] = P(a[0], a[1] + 0.25, h + 6);
+      ctx.beginPath(); ctx.arc(wx, wy, 2.5, 0, Math.PI * 2); ctx.fillStyle = "#c9a54a"; ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.stroke();
+      ctx.fillStyle = "#6a4e34"; ctx.fillRect(Math.round(wx) - 1, Math.round(wy) - 1, 2, 2);
+    }
     // chimneys
     for (const c of b.chimneys) {
       if (c.big) {
@@ -1418,6 +1426,47 @@
     p.screen = [x, y - 10];
   }
 
+  // Odette's post balloon: tethered to a winch on the post office roof, let up high by day
+  // and wound down to rest on the roof through the night, with a lantern under its basket
+  const postBalloonAnchor = (b) => [b.x + 1.2, b.y + 2.6];
+  function postBalloonLift(m) {
+    if (m >= 390 && m < 410) { const k = (m - 390) / 20; return k * k * (3 - 2 * k); }
+    if (m >= 410 && m < 1140) return 1;
+    if (m >= 1140 && m < 1160) { const k = 1 - (m - 1140) / 20; return k * k * (3 - 2 * k); }
+    return 0;
+  }
+  function drawPostBalloon(m, t) {
+    const b = byId.post, [ax, ay] = postBalloonAnchor(b);
+    const base = state.walls ? STUB : b.h + 6, lift = postBalloonLift(m);
+    const sway = Math.sin(t * 0.7) * 3 * lift, bob = Math.sin(t * 1.3) * (0.5 + lift);
+    const [wx, wy] = P(ax, ay + 0.25, base);
+    const bx = Math.round(wx + sway), by = Math.round(wy - 6 - lift * 36 + bob);
+    // tether
+    ctx.strokeStyle = "rgba(40,30,24,0.8)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + sway * 0.3, (wy + by) / 2, bx, by); ctx.stroke();
+    // basket with a mail sack
+    ctx.fillStyle = "#6a4e34"; ctx.fillRect(bx - 3, by - 4, 6, 4); ctx.fillStyle = "#8a6a44"; ctx.fillRect(bx - 3, by - 4, 6, 1);
+    ctx.fillStyle = "#f3e6c8"; ctx.fillRect(bx - 1, by - 6, 3, 2);
+    ctx.strokeStyle = "#2a2a2e"; ctx.beginPath(); ctx.moveTo(bx - 3, by - 4); ctx.lineTo(bx - 6, by - 10); ctx.moveTo(bx + 3, by - 4); ctx.lineTo(bx + 6, by - 10); ctx.stroke();
+    // envelope in postal red and cream stripes with a brass band
+    const ey = by - 18;
+    ctx.fillStyle = "#7a2f3a"; ctx.beginPath(); ctx.ellipse(bx, ey, 9, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(bx, ey, 9, 10, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = "#f3e6c8"; for (const k of [-6, 0, 6]) ctx.fillRect(bx + k - 1, ey - 10, 2, 20);
+    ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(bx + 4, ey + 2, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = OUTLINE; ctx.beginPath(); ctx.ellipse(bx, ey, 9, 10, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx - 8, ey + 5, 16, 1);
+    // little envelope badge and a pennant on top
+    ctx.fillStyle = "#f3e6c8"; ctx.fillRect(bx - 3, ey - 2, 6, 4); ctx.fillStyle = "#7a2f3a"; ctx.fillRect(bx - 1, ey - 1, 2, 2);
+    const fl = Math.sin(t * 4) > 0 ? 1 : 0;
+    ctx.fillStyle = "#2e2a26"; ctx.fillRect(bx, ey - 13, 1, 4);
+    ctx.fillStyle = "#c9a54a"; poly(ctx, [[bx + 1, ey - 13], [bx + 6, ey - 12 + fl], [bx + 1, ey - 11]], "#c9a54a");
+    if (isNight(m)) {
+      ctx.fillStyle = "#ffd27a"; ctx.fillRect(bx - 1, by - 1, 2, 2);
+      lights.push({ x: bx, y: by, r: 14, c: "255,200,110", a: 0.6 });
+    }
+  }
   function drawAirship(a, t) {
     const [x, y] = P(...a.pos);
     const bob = a.docked ? Math.sin(t * 1.2) * 1.2 : Math.sin(t * 2) * 0.8;
@@ -1570,6 +1619,7 @@
       ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1 + k * 1.5), 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
+    drawPostBalloon(m, t);
     if (ship.vis) drawAirship(ship, t);
 
     // night: darken, then cut holes for lights and add a warm glow
