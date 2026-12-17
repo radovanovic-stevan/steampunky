@@ -4,7 +4,7 @@
   "use strict";
 
   // ---------------------------------------------------------------- constants
-  const N = 26;                 // map is N x N tiles
+  const N = 28;                 // map is N x N tiles
   const TW = 16, TH = 8;        // half tile width / height in buffer pixels
   const TOP = 190;              // headroom above the map for towers and the airship
   const BW = N * TW * 2 + 40, BH = TOP + N * TH * 2 + 40;
@@ -53,7 +53,7 @@
   const OUTLINE = "rgba(20,12,8,0.55)";
 
   // ---------------------------------------------------------------- map
-  const isStreet = (x, y) => y === 6 || y === 14 || x === 7 || x === 15 || (y === 18 && x >= 22);
+  const isStreet = (x, y) => y === 6 || y === 14 || x === 7 || x === 15 || (y === 18 && x >= 22) || y === 26;
   const isPlaza = (x, y) => x >= 8 && x <= 14 && y >= 7 && y <= 13;
   const isDock = (x, y) => x >= 16 && x <= 21 && y >= 15 && y <= 21;
 
@@ -78,6 +78,7 @@
     B({ id: "press", name: "Inkwell Print Shop", x: 4, y: 22, w: 3, d: 3, h: 20, wall: "#5a4a3e", roof: { type: "gable", dir: "y", h: 11, color: "#4f8a78" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 0.8, 16]], sign: "paper", gear: { face: "y", u: 1.6, z: 13, r: 5, teeth: 8, speed: 1.3 }, pipe: true }),
     B({ id: "glasshouse", name: "Wicklow Glasshouse", x: 23, y: 3, w: 3, d: 3, h: 15, wall: "#3e5a4c", roof: { type: "gable", dir: "x", h: 9, color: "#a9d4c8" }, door: { face: "y", u: 1.5 }, chim: [[0.5, 1.5, 9]], glass: true, pipe: true }),
     B({ id: "sweephouse", name: "Sootworth Sweep's House", x: 24, y: 11, w: 2, d: 3, h: 20, wall: "#4a3a34", roof: { type: "gable", dir: "y", h: 10, color: "#3a3632" }, door: { face: "y", u: 0.5 }, chim: [[1.4, 0.7, 16], [1.4, 2.3, 16]], sign: "brush", pipe: true }),
+    B({ id: "baths", name: "Dockside Steam Baths", x: 17, y: 23, w: 3, d: 3, h: 18, wall: "#7a6a58", roof: { type: "gable", dir: "y", h: 10, color: "#b06a3b" }, door: { face: "y", u: 1.5 }, chim: [[0.7, 0.8, 12], [2.3, 0.8, 12]], sign: "tub", pipe: true, plates: true }),
   ];
   const byId = Object.fromEntries(buildings.map((b) => [b.id, b]));
   for (const b of buildings) {
@@ -306,7 +307,7 @@
         S("08:15", [go("house1", { stay: 10, say: "Sweeping the Cogsworth flue", carry: "brush", act: "sweep", enter: false }), go("bakery", { stay: 12, say: "Oven flues want it most of all", act: "sweep", enter: false }), go("house2", { stay: 8, say: "Sweep, sweep, chimney sweep", act: "sweep", enter: false }), go("house3", { stay: 8, say: "Mind your parlour, Miss Quill", act: "sweep", enter: false }), go("press", { stay: 8, say: "Ink smoke and soot, a fine pair", act: "sweep", enter: false }), go("sweephouse", { carry: null })], "Sweeping the west end chimneys"),
         S("11:50", [go("benchS", { stay: 30, say: "Bread and dripping, black thumbs" }), go("sweephouse")], "Lunch on the bench"),
         S("13:20", [go("cottageN", { stay: 8, say: "A clean flue for the lamplighter", carry: "brush", act: "sweep", enter: false }), go("cottageNE", { stay: 8, say: "Mind the soot, Miss Steamwright", act: "sweep", enter: false }), go("clockshop", { stay: 8, say: "Not a speck on your springs, Mr Thimble", act: "sweep", enter: false }), go("tavern", { stay: 12, say: "Two chimneys at the Kettle, double rate", act: "sweep", enter: false }), go("sweephouse", { carry: null })], "Sweeping the east end chimneys"),
-        S("16:30", [go("pump", { stay: 10, say: "Scrubbing off the day's soot" }), go("sweephouse")], "Washing at the pump"),
+        S("16:30", [go("baths", { stay: 3, say: "A hot soak, and the soot comes off" }), go("baths"), { wait: 35 }, go("sweephouse")], "A soak at the steam baths"),
         S("19:00", [go("tavern", { stay: 90, say: "Shake a sweep's hand for luck" }), go("sweephouse")], "An evening at the Kettle"),
         S("21:30", [go("sweephouse")], "Home to sleep"),
       ],
@@ -725,6 +726,7 @@
       if (b.sign === "cask") { ctx.fillStyle = "#8a5a32"; ctx.fillRect(sx + 1, sy, 5, 5); ctx.fillStyle = "#c9a54a"; ctx.fillRect(sx + 1, sy + 1, 5, 1); ctx.fillRect(sx + 1, sy + 3, 5, 1); }
       if (b.sign === "paper") { ctx.fillStyle = "#f3e6c8"; ctx.fillRect(sx + 1, sy, 6, 5); ctx.fillStyle = "#3b2618"; ctx.fillRect(sx + 2, sy + 1, 4, 1); ctx.fillRect(sx + 2, sy + 3, 2, 1); ctx.fillRect(sx + 5, sy + 3, 1, 1); }
       if (b.sign === "brush") { ctx.fillStyle = "#8a6a4a"; ctx.fillRect(sx + 1, sy + 4, 4, 1); ctx.fillStyle = "#1e1a18"; ctx.fillRect(sx + 4, sy, 3, 5); ctx.fillRect(sx + 3, sy + 1, 5, 3); ctx.fillStyle = "#c9a54a"; ctx.fillRect(sx + 3, sy + 4, 1, 1); }
+      if (b.sign === "tub") { ctx.fillStyle = "#b06a3b"; ctx.fillRect(sx, sy + 2, 7, 3); ctx.fillStyle = "#e8c890"; ctx.fillRect(sx, sy + 2, 7, 1); ctx.fillStyle = "#c9a54a"; ctx.fillRect(sx + 1, sy + 5, 1, 1); ctx.fillRect(sx + 5, sy + 5, 1, 1); ctx.fillStyle = "#f3e6c8"; ctx.fillRect(sx + 2, sy, 1, 1); ctx.fillRect(sx + 4, sy - 1, 1, 2); }
       if (b.sign === "gear") { const save = ctx.lineWidth; gear(sx + 3.5, sy + 2.5, 3, 6, t, "#c9a54a"); ctx.lineWidth = save; }
     }
     // roof
