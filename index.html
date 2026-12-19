@@ -69,6 +69,13 @@
   #folkToggle { display: none; position: fixed; top: 14px; right: 14px; z-index: 3; }
   #logToggle { margin-top: 10px; width: 100%; font-size: 14px; }
   #logToggle.on { background: linear-gradient(#e2b453, #a87a26); color: #241708; border-color: #f1d08a; }
+  #donate {
+    display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px; width: 100%;
+    font-size: 14px; color: var(--ink); text-decoration: none; background: linear-gradient(#4a3420, #2e2015);
+    border: 1px solid var(--brass-dark); border-radius: 6px; padding: 4px 10px;
+  }
+  #donate:hover, #donate:focus-visible { border-color: var(--brass); color: var(--brass); }
+  #donate svg { width: 15px; height: 15px; flex: none; }
   #log { display: none; margin-top: 10px; border-top: 1px solid var(--panel-edge); padding-top: 8px; max-height: min(340px, calc(100vh - 240px)); overflow: auto; width: 300px; }
   #log.open { display: block; }
   #log ol { list-style: none; margin: 0; padding: 0; }
@@ -108,6 +115,7 @@
   </div>
   <button id="logToggle" aria-expanded="false" aria-controls="log">Town log</button>
   <div id="log"><ol id="logList"></ol></div>
+  <a id="donate" href="https://www.paypal.me/StevanRadovanovic" target="_blank" rel="noopener" title="Donate with PayPal (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 6h9v2.2a2 2 0 0 1 0 4H11.6A4.5 4.5 0 0 1 7.5 15h-1A4.5 4.5 0 0 1 2 10.5V7a1 1 0 0 1 1-1Zm9 3.2v2h.1a1 1 0 0 0 0-2ZM5 1.5c.6.7.6 1.5 0 2.2s-.6 1.5 0 2.1h-1c-.6-.6-.6-1.4 0-2.1s.6-1.5 0-2.2Zm3 0c.6.7.6 1.5 0 2.2s-.6 1.5 0 2.1H7c-.6-.6-.6-1.4 0-2.1s.6-1.5 0-2.2Z"/></svg>Buy the town a tea · PayPal</a>
 </div>
 
 <button id="folkToggle">Townsfolk</button>
