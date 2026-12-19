@@ -18,6 +18,7 @@ low-resolution canvas and scaled up as pixel art, with no image files and no bui
 | Hettie Inkwell, printer | Prints the Steampunky Gazette at the Inkwell Print Shop from 6:00, collects the wires at the post office, sells papers by the fountain at 9:20, and takes down Odette's evening telegram at the telegraph pole |
 | Crumpet, bakery cat | Suns on the bakery step at dawn, trails Fergus to the docks for fish scraps at 9:35, begs crumbs at the lunch bench, watches the pigeons, guards Barnaby's market stall and sleeps by the Kettle's hearth in the evening |
 | Silas Sootworth, chimney sweep | Buys a bun at the bakery at 6:45, sweeps the west end chimneys from 8:15 and the east end from 13:20 in clouds of soot, soaks off the soot at the new Dockside Steam Baths at 16:30 and spends the evening at The Rusty Kettle |
+| Winifred Lather, bath attendant | Heats the water at the Dockside Steam Baths from 6:30, fetches coal for the bath boiler at 8:10, takes clean towels to the Kettle and the tea kiosk at 11:20, lunches on the docks, waits on Silas with a warm towel at 16:25 and spends the evening at The Rusty Kettle |
 | Captain Rook, airship captain | Arrives by airship at 10:00, signs the harbour book at the Harbour Master's Office, has his pocket watch checked by Ignatius at the fountain at 13:00, and leaves at 16:00 with tea at the kiosk before he goes |
 
 There's also a steam tram with an open-top trailer car, an hourly bell, a day/night cycle and smoke from every chimney.

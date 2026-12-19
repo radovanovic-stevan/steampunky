@@ -313,6 +313,19 @@
       ],
     },
     {
+      id: "winnie", name: "Winifred Lather", role: "Bath attendant", home: "baths",
+      look: { coat: "#4f8a8c", trim: "#f3ead8", skin: "#e8b48a", hair: "#8a4a2a", hat: "bonnet" },
+      sched: [
+        S("06:30", [go("baths", { stay: 2, say: "Water on to heat" })], "Heating the bath water"),
+        S("08:10", [go("coal", { stay: 4, say: "A scuttle for the bath boiler", carry: "coal" }), go("baths", { stay: 3, say: "Coal for the copper", carry: null, enter: false }), go("baths")], "Fetching coal for the bath boiler"),
+        S("11:20", [go("tavern", { stay: 5, say: "Clean towels for the Kettle, Fergus", carry: "towels", enter: false }), go("kiosk", { stay: 5, say: "Tea towels, Miss Fenwick, fresh and warm", enter: false }), go("baths", { carry: null })], "Taking clean towels round"),
+        S("12:40", [go("dock", { stay: 25, say: "Sea air after all that steam" }), go("baths")], "Lunch on the docks"),
+        S("16:25", [go("baths", { stay: 10, say: "Hot water's ready, Mr Sootworth", carry: "towels", enter: false }), go("baths", { carry: null })], "Waiting on Silas with a warm towel"),
+        S("19:40", [go("tavern", { stay: 70, say: "Steam all day, and a cold cider at night" }), go("baths")], "An evening at the Kettle"),
+        S("21:50", [go("baths")], "Home to sleep"),
+      ],
+    },
+    {
       id: "rook", name: "Captain Rook", role: "Airship captain", home: "airship",
       look: { coat: "#2b3550", trim: "#d9a441", skin: "#c99a74", hair: "#2a2a2a", hat: "tophat", beard: true },
       sched: [
@@ -1404,6 +1417,7 @@
       ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx, y - 22, 1, 1);
     }
     if (p.carry === "chestnuts") { ctx.fillStyle = "#c9b08a"; ctx.fillRect(hx, y - 9, 3, 4); ctx.fillStyle = "#6a3a1e"; ctx.fillRect(hx, y - 10, 1, 1); ctx.fillRect(hx + 2, y - 10, 1, 1); }
+    if (p.carry === "towels") { ctx.fillStyle = "#f3ead8"; ctx.fillRect(hx, y - 10, 4, 5); ctx.fillStyle = "#4f8a8c"; ctx.fillRect(hx, y - 9, 4, 1); ctx.fillStyle = "#c98a7a"; ctx.fillRect(hx, y - 7, 4, 1); }
     if (p.carry === "sack") { ctx.fillStyle = "#a89070"; ctx.fillRect(hx, y - 10, 4, 5); }
     if (p.carry === "pole") { ctx.fillStyle = "#6b4a2a"; ctx.fillRect(hx + 1, y - 24, 1, 18); ctx.fillStyle = "#ffb040"; ctx.fillRect(hx, y - 25, 3, 2); if (isNight(state.min % 1440)) lights.push({ x: hx + 1, y: y - 24, r: 10, c: "255,180,80", a: 0.8 }); }
     if (p.carry === "ornithopter") {
