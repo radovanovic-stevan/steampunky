@@ -117,6 +117,7 @@
   prop("scarecrow", 10, 22);
   prop("firtree", 12, 7);
   prop("brazier", 14, 11);
+  prop("chesstable", 9, 9);
   const lampSpots = [[6, 5], [14, 5], [6, 13], [8, 7], [14, 7], [8, 13], [14, 13], [6, 15], [14, 15], [16, 15], [20, 15], [21, 7], [4, 15], [2, 15]];
   const lamps = [];
   lampSpots.forEach(([x, y]) => { const p = { kind: "lamp", x, y, lit: false }; props.push(p); lamps.push(p); });
@@ -155,11 +156,11 @@
     coal: [21, 14], yard: [4, 6], fountain: [10, 10], benchN: [11, 9], benchS: [11, 11], pigeons: [12, 10],
     mast: [18, 18], dock: [17, 17], market: [10, 11], crates: [20, 20], pump: [13, 9], watchspot: [10, 9], sundial: [12, 9], noticeboard: [9, 10], telegraph: [20, 14], watertower: [22, 6], flight: [10, 8], garden: [7, 22],
     catstep: [7, 8], catbench: [12, 9], catpigeons: [12, 9], catmarket: [11, 11],
-    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12],
+    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12], chessW: [8, 9], chessE: [10, 9],
   };
   const brazierLit = (m) => m >= 14 * 60 && m < 23 * 60;
   const placeTile = (id) => (byId[id] ? byId[id].doorTile : id === "airship" ? places.mast : places[id]);
-  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", airship: "the airship" }[id] || id);
+  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", airship: "the airship" }[id] || id);
 
   // ---------------------------------------------------------------- townsfolk
   const S = (at, steps, label) => ({ at: hm(at), steps, label });
@@ -269,6 +270,7 @@
         S("09:30", [go("clock", { stay: 8, say: "Winding the great spring" }), go("clockshop")], "Winding the clocktower"),
         S("12:00", [go("kiosk", { stay: 14, say: "Tea, and a moment's quiet", enter: false }), go("clockshop")], "Tea at the kiosk"),
         S("13:00", [go("watchspot", { stay: 22, say: "Your watch is two minutes fast, Captain", carry: "watch" }), go("clockshop", { carry: null })], "Setting Captain Rook's pocket watch"),
+        S("14:00", [go("chessE", { stay: 30, say: "Check, Miss Inkwell. Mind your clock" }), go("clockshop")], "A game of chess with Hettie"),
         S("15:00", [go("clock", { stay: 6, say: "Oiling the hands" }), go("clockshop")], "Oiling the clocktower"),
         S("18:30", [go("tavern", { stay: 60, say: "Not a tick out of place" }), go("clockshop")], "An evening at the Kettle"),
         S("21:30", [go("clockshop")], "Home to sleep"),
@@ -281,6 +283,7 @@
         S("06:00", [go("press", { stay: 2, say: "Ink on the rollers" })], "Running the morning press"),
         S("08:35", [go("post", { stay: 6, say: "Any news on the wire, Miss Quill?", enter: false }), go("press")], "Collecting the overnight wires"),
         S("09:20", [go("fountain", { stay: 50, say: "Gazette! Read all about it!", carry: "papers" }), go("kiosk", { stay: 6, say: "A Gazette for your counter, Miss Fenwick", enter: false }), go("press", { carry: null })], "Selling the Steampunky Gazette"),
+        S("14:00", [go("chessW", { stay: 32, say: "Your move, Mr Thimble" }), go("press")], "A game of chess with Ignatius"),
         S("16:20", [go("telegraph", { stay: 25, carry: null, say: "What came down the wire, Odette?" }), go("press")], "Taking down the evening telegram"),
         S("19:15", [go("tavern", { stay: 60, say: "Tomorrow's headline is a secret" }), go("press")], "An evening at the Kettle"),
         S("21:45", [go("press")], "Home to sleep"),
@@ -1220,6 +1223,32 @@
       // a brass cog for a star at the top
       gear(fx + 1, fy - 4 - 24 - 9, 3, 6, t * 0.4, "#c9a54a");
       if (lit) lights.push({ x: fx + 1, y: fy - 37, r: 12, c: "255,220,140", a: 0.7 });
+    } else if (p.kind === "chesstable") {
+      // Ignatius's chess table: a stone pedestal with an inlaid board and a brass chess clock; the pieces shift as the afternoon game goes on
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+      box(x + 0.32, y + 0.32, 0, 0.36, 0.36, 2, "#7a756c");
+      box(x + 0.4, y + 0.4, 2, 0.2, 0.2, 7, "#9a948a");
+      box(x + 0.14, y + 0.14, 9, 0.72, 0.72, 2, "#6b4a2a");
+      const n = 6, z = 11, a0 = 0.2, sq = 0.6 / n;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const u = x + a0 + i * sq, v = y + a0 + j * sq;
+        poly(ctx, [P(u, v, z), P(u + sq, v, z), P(u + sq, v + sq, z), P(u, v + sq, z)], (i + j) % 2 ? "#3a2a1e" : "#e8dcc0");
+      }
+      const mm = m % 1440, playing = mm >= 14 * 60 && mm < 14 * 60 + 40, turn = playing ? Math.floor((mm - 14 * 60) / 3) : 0;
+      for (let k = 0; k < 10; k++) {
+        const side = k < 5 ? 0 : 1;
+        let i = Math.floor(hash(k, 11) * n), j = side ? n - 1 - Math.floor(hash(11, k) * 2) : Math.floor(hash(11, k) * 2);
+        if (turn) { i = Math.floor(hash(k, turn + 3) * n); j = Math.floor(hash(turn + 3, k) * n); }
+        const [px, py] = P(x + a0 + (i + 0.5) * sq, y + a0 + (j + 0.5) * sq, z);
+        ctx.fillStyle = side ? "#c9a54a" : "#2a1a10"; ctx.fillRect(Math.round(px), Math.round(py) - 2, 1, 2);
+        if (k % 5 === 0) ctx.fillRect(Math.round(px), Math.round(py) - 3, 1, 1);
+      }
+      // the brass chess clock on the far corner, its two buttons rocking in turn while a game is on
+      box(x + 0.66, y + 0.16, z, 0.16, 0.08, 3, "#c9a54a");
+      const [kx, ky] = P(x + 0.74, y + 0.24, z + 2);
+      ctx.fillStyle = "#f3e6c8"; ctx.fillRect(Math.round(kx) - 2, Math.round(ky) - 1, 1, 1); ctx.fillRect(Math.round(kx) + 1, Math.round(ky) - 1, 1, 1);
+      const up = playing && turn % 2 ? 1 : 0;
+      ctx.fillStyle = "#b8302a"; ctx.fillRect(Math.round(kx) - 2, Math.round(ky) - 4 + up, 1, 1); ctx.fillRect(Math.round(kx) + 1, Math.round(ky) - 3 - up, 1, 1);
     } else if (p.kind === "brazier") {
       // Fergus's chestnut brazier: an iron fire basket on three legs with a pierced roasting pan, lit from two till eleven
       const lit = brazierLit(m);
