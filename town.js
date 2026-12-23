@@ -70,7 +70,7 @@
     B({ id: "house2", name: "Bunsworth House", x: 4, y: 16, w: 3, d: 3, h: 20, wall: "#9a6440", roof: { type: "gable", dir: "y", h: 12, color: "#3a3632" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 2.2, 16]], pipe: true }),
     B({ id: "house3", name: "Postmistress's House", x: 4, y: 19, w: 3, d: 3, h: 20, wall: "#5e6466", roof: { type: "gable", dir: "y", h: 12, color: "#b06a3b" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 0.8, 16]], horn: true, plates: true }),
     B({ id: "kiosk", name: "Fenwick Tea Kiosk", x: 4, y: 12, w: 2, d: 2, h: 16, wall: "#7b5a3c", roof: { type: "gable", dir: "x", h: 9, color: "#4f8a78" }, door: { face: "y", u: 0.5 }, chim: [[1.3, 0.6, 12]], sign: "mug", pipe: true, awning: true }),
-    B({ id: "tavern", name: "The Rusty Kettle", x: 10, y: 16, w: 5, d: 4, h: 28, wall: "#5a3e28", roof: { type: "gable", dir: "x", h: 14, color: "#8f4b35" }, door: { face: "x", v: 1.5 }, chim: [[1.2, 1.2, 24], [3.6, 2.8, 24]], sign: "mug", pipe: true, gear: { face: "y", u: 4.3, z: 19, r: 6, teeth: 9, speed: 0.6 } }),
+    B({ id: "tavern", name: "The Rusty Kettle", x: 10, y: 16, w: 5, d: 4, h: 28, wall: "#5a3e28", roof: { type: "gable", dir: "x", h: 14, color: "#8f4b35" }, door: { face: "x", v: 1.5 }, chim: [[1.2, 1.2, 24], [3.6, 2.8, 24]], sign: "mug", festoon: true, pipe: true, gear: { face: "y", u: 4.3, z: 19, r: 6, teeth: 9, speed: 0.6 } }),
     B({ id: "gaugeshed", name: "Steamwright Gauge Shed", x: 5, y: 10, w: 2, d: 2, h: 14, wall: "#5c6a64", roof: { type: "gable", dir: "y", h: 8, color: "#b06a3b" }, door: { face: "x", v: 0.5 }, chim: [[0.6, 1.3, 10]], gauge: true, pipe: true, plates: true }),
     B({ id: "clockshop", name: "Thimble Clockmaker's Shop", x: 22, y: 11, w: 2, d: 3, h: 18, wall: "#6a4e3a", roof: { type: "gable", dir: "y", h: 10, color: "#4f8a78" }, door: { face: "y", u: 0.5 }, chim: [[1.5, 0.7, 14]], sign: "gear", gear: { face: "x", v: 1.5, z: 12, r: 5, teeth: 8, speed: 1.1 }, pipe: true }),
     B({ id: "dockoffice", name: "Harbour Master's Office", x: 23, y: 15, w: 2, d: 3, h: 16, wall: "#4a5a66", roof: { type: "gable", dir: "x", h: 9, color: "#8f4b35" }, door: { face: "y", u: 0.5 }, chim: [[1.4, 0.6, 12]], pipe: true, plates: true, beacon: true }),
@@ -793,6 +793,27 @@
       const spin = b.id === "boiler" ? g.speed * (1 + state.stoke * 3) : g.speed * (b.occ > 0 ? 1 : 0.15);
       gear(gx, gy, g.r, g.teeth, t * spin, "#c9a54a");
       gear(gx + g.r * 1.15, gy + g.r * 0.6, g.r * 0.55, Math.round(g.teeth * 0.6), -t * spin * 1.8, "#b06a3b");
+    }
+    // Fergus's festoon: coloured glass lanterns swagged under the eaves, lit while the tavern is open
+    if (b.festoon) {
+      const glass = [["#d8402e", "255,110,80"], ["#f0a832", "255,200,100"], ["#4fa860", "120,230,140"]];
+      let n = 0;
+      for (const face of ["y", "x"]) {
+        const len = face === "y" ? w : d;
+        const at = (a, z) => (face === "y" ? P(x + a, y + d + 0.1, z) : P(x + w + 0.1, y + d - a, z));
+        for (let k = 0; k < len; k++) {
+          const pts = [0, 0.25, 0.5, 0.75, 1].map((f) => at(k + f, h - 1 - Math.sin(f * Math.PI) * 3));
+          ctx.strokeStyle = "#1e1612"; ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(...q) : ctx.moveTo(...q))); ctx.stroke();
+          for (const i of [1, 3]) {
+            const [col, glow] = glass[n % 3], lx = Math.round(pts[i][0] + Math.sin(t * 1.5 + n) * 0.6), ly = Math.round(pts[i][1]);
+            ctx.fillStyle = "#c9a54a"; ctx.fillRect(lx - 1, ly, 3, 1);
+            ctx.fillStyle = state.tavernOpen ? shade(col, 1.25) : shade(col, 0.75); ctx.fillRect(lx - 1, ly + 1, 3, 4);
+            ctx.fillStyle = state.tavernOpen ? "#fff0c0" : shade(col, 1.2); ctx.fillRect(lx, ly + 2, 1, 2);
+            if (state.tavernOpen) lights.push({ x: lx, y: ly + 3, r: 9, c: glow, a: 0.75 });
+            n++;
+          }
+        }
+      }
     }
     // pressure gauge
     if (b.gauge) {
