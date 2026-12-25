@@ -118,6 +118,7 @@
   prop("firtree", 12, 7);
   prop("brazier", 14, 11);
   prop("chesstable", 9, 9);
+  prop("crane", 21, 19);
   const lampSpots = [[6, 5], [14, 5], [6, 13], [8, 7], [14, 7], [8, 13], [14, 13], [6, 15], [14, 15], [16, 15], [20, 15], [21, 7], [4, 15], [2, 15]];
   const lamps = [];
   lampSpots.forEach(([x, y]) => { const p = { kind: "lamp", x, y, lit: false }; props.push(p); lamps.push(p); });
@@ -156,11 +157,11 @@
     coal: [21, 14], yard: [4, 6], fountain: [10, 10], benchN: [11, 9], benchS: [11, 11], pigeons: [12, 10],
     mast: [18, 18], dock: [17, 17], market: [10, 11], crates: [20, 20], pump: [13, 9], watchspot: [10, 9], sundial: [12, 9], noticeboard: [9, 10], telegraph: [20, 14], watertower: [22, 6], flight: [10, 8], garden: [7, 22],
     catstep: [7, 8], catbench: [12, 9], catpigeons: [12, 9], catmarket: [11, 11],
-    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12], chessW: [8, 9], chessE: [10, 9],
+    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12], chessW: [8, 9], chessE: [10, 9], crane: [21, 18],
   };
   const brazierLit = (m) => m >= 14 * 60 && m < 23 * 60;
   const placeTile = (id) => (byId[id] ? byId[id].doorTile : id === "airship" ? places.mast : places[id]);
-  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", airship: "the airship" }[id] || id);
+  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", crane: "the dock crane", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", airship: "the airship" }[id] || id);
 
   // ---------------------------------------------------------------- townsfolk
   const S = (at, steps, label) => ({ at: hm(at), steps, label });
@@ -224,6 +225,8 @@
       sched: [
         S("06:00", [go("boiler")], "Opening the pressure valves"),
         S("07:00", [go("coal", { stay: 4, say: "Shovelling coal", carry: "coal" }), go("boiler", { stay: 4, say: "Stoking the boiler", act: "stoke", carry: null, enter: false }), { loop: true }], "Keeping the boiler fed"),
+        S("09:45", [go("crane", { stay: 26, say: "Easy does it, mind the Captain's crates", carry: null }), go("boiler", { stay: 4, say: "Stoking the boiler", act: "stoke", enter: false })], "Working the dock crane"),
+        S("11:00", [go("coal", { stay: 4, say: "Shovelling coal", carry: "coal" }), go("boiler", { stay: 4, say: "Stoking the boiler", act: "stoke", carry: null, enter: false }), { loop: true }], "Keeping the boiler fed"),
         S("12:00", [go("benchN", { stay: 50, say: "Ada talks gauges again" }), go("boiler")], "Lunch break"),
         S("13:15", [go("coal", { stay: 4, say: "Shovelling coal", carry: "coal" }), go("boiler", { stay: 4, say: "Stoking the boiler", act: "stoke", carry: null, enter: false }), { loop: true }], "Keeping the boiler fed"),
         S("14:30", [go("gaugeshed", { stay: 8, say: "Checking the gauges against the master dial" }), go("boiler", { stay: 4, say: "Stoking the boiler", act: "stoke", enter: false }), { loop: true }], "Calibrating gauges in the shed"),
@@ -940,7 +943,70 @@
     }
   }
 
+  // the dock crane works while Mabel stands at its levers: it hoists a crate from under the
+  // airship, swings it round to the stack on the quay and comes back empty for the next one
+  const craneBusy = () => { const q = people.find((o) => o.id === "mabel"); return !q.inside && !q.path && q.wait > 0 && Math.floor(q.x) === places.crane[0] && Math.floor(q.y) === places.crane[1]; };
+  const crane = { a: Math.PI * 0.75, z: 30 };  // jib angle in tile space, hook height
+  function drawCrane(p, m, t) {
+    const busy = craneBusy(), X = p.x + 0.5, Y = p.y + 0.5, ship = Math.PI, quay = Math.PI / 2;
+    let a = Math.PI * 0.75, z = 30, load = false;
+    if (busy) {
+      const k = (state.min / 12) % 1, seg = (k0, k1) => { const q = clamp((k - k0) / (k1 - k0), 0, 1); return q * q * (3 - 2 * q); };
+      a = lerp(ship, quay, seg(0.2, 0.42) - seg(0.68, 0.9));
+      z = 8 + 22 * (seg(0, 0.2) - seg(0.42, 0.56) + seg(0.58, 0.68) - seg(0.9, 1)) + 10 * (seg(0.42, 0.56) - seg(0.58, 0.68));
+      load = k < 0.57;
+    }
+    crane.a = lerp(crane.a, a, 0.2); crane.z = lerp(crane.z, z, 0.2);
+    const ux = Math.cos(crane.a), uy = Math.sin(crane.a);
+    const at = (r, h) => P(X + ux * r, Y + uy * r, h);
+    const line = (q, w, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(...q); ctx.lineTo(...w); ctx.stroke(); ctx.lineWidth = 1; };
+    // stone footing with a brass turning ring
+    box(p.x + 0.12, p.y + 0.12, 0, 0.76, 0.76, 5, "#7a6e60");
+    const [rx, ry] = P(X, Y, 6);
+    ctx.fillStyle = "#4a3212"; ctx.beginPath(); ctx.ellipse(rx, ry + 1, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#c9a54a"; ctx.beginPath(); ctx.ellipse(rx, ry, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // upright copper boiler riding opposite the jib as a counterweight
+    const boiler = () => {
+      const [bx, by] = at(-0.32, 6).map(Math.round);
+      ctx.fillStyle = "#2a1a10"; ctx.fillRect(bx - 5, by - 16, 10, 17);
+      ctx.fillStyle = "#a8602e"; ctx.fillRect(bx - 4, by - 15, 8, 15);
+      ctx.fillStyle = "#e0a060"; ctx.fillRect(bx - 3, by - 15, 2, 15);
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx - 5, by - 12, 10, 1); ctx.fillRect(bx - 5, by - 4, 10, 1);
+      ctx.fillStyle = "#2e2a26"; ctx.fillRect(bx, by - 23, 3, 8); ctx.fillStyle = "#c9a54a"; ctx.fillRect(bx - 1, by - 24, 5, 1);
+      ctx.fillStyle = busy ? "#ff9a40" : "#3a2418"; ctx.fillRect(bx - 1, by - 3, 3, 2);
+      if (busy) lights.push({ x: bx, y: by - 2, r: 12, c: "255,150,70", a: 0.6 });
+      if (busy && state.speed > 0 && Math.random() < 0.08) particles.push({ x: bx + 1, y: by - 25, vx: 3, vy: -9, r: 1.6, life: 0, max: 2, color: "#d8d4cc" });
+    };
+    const mast = () => {
+      const [bx, by] = P(X, Y, 6), top = P(X, Y, 44), tip = at(1.6, 52), foot = at(0.12, 14);
+      ctx.fillStyle = "#1e2a26"; ctx.fillRect(Math.round(bx) - 3, Math.round(top[1]), 6, Math.round(by - top[1]));
+      ctx.fillStyle = "#3f6e5e"; ctx.fillRect(Math.round(bx) - 2, Math.round(top[1]), 3, Math.round(by - top[1]));
+      // riveted jib: two chords laced together, with a stay back to the mast head
+      const lo = [tip[0], tip[1] + 3], hi = [foot[0], foot[1] - 7];
+      line(foot, lo, "#1e2a26", 3); line(hi, tip, "#1e2a26", 3);
+      for (let i = 0; i < 6; i++) line([lerp(foot[0], lo[0], i / 6), lerp(foot[1], lo[1], i / 6)], [lerp(hi[0], tip[0], (i + 1) / 6), lerp(hi[1], tip[1], (i + 1) / 6)], "#c9a54a", 1);
+      line(foot, lo, "#4f8a78", 1); line(hi, tip, "#4f8a78", 1);
+      line(top, tip, "#2a2a2e", 1); line(top, at(-0.32, 22), "#2a2a2e", 1);
+      gear(bx, by - 10, 5, 8, crane.a * 4, "#c9a54a");
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(Math.round(bx) - 3, Math.round(top[1]) - 1, 6, 2);
+      // pulley, cable, hook and crate
+      const hook = at(1.6, crane.z), hx = Math.round(hook[0]), hy = Math.round(hook[1]);
+      line([hx + 0.5, tip[1] + 2], [hx + 0.5, hy - 8], "#2a2a2e", 1);
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(Math.round(tip[0]) - 2, Math.round(tip[1]) - 1, 5, 4);
+      ctx.fillStyle = "#e0c06a"; ctx.fillRect(hx - 1, hy - 9, 3, 2); ctx.fillRect(hx + 1, hy - 7, 1, 2); ctx.fillRect(hx - 1, hy - 5, 2, 1);
+      if (load) {
+        line([hx + 0.5, hy - 6], [hx - 4, hy], "#2a2a2e", 1); line([hx + 0.5, hy - 6], [hx + 5, hy], "#2a2a2e", 1);
+        ctx.fillStyle = "#3a2616"; ctx.fillRect(hx - 5, hy - 1, 11, 9);
+        ctx.fillStyle = "#a07848"; ctx.fillRect(hx - 4, hy, 9, 7);
+        ctx.fillStyle = "#6e4e2c"; ctx.fillRect(hx - 4, hy + 3, 9, 1); ctx.fillStyle = "#c9a54a"; ctx.fillRect(hx, hy, 1, 7);
+      }
+      if (isNight(m)) { ctx.fillStyle = "#ffd27a"; ctx.fillRect(Math.round(tip[0]) - 1, Math.round(tip[1]) - 4, 3, 3); lights.push({ x: tip[0], y: tip[1] - 2, r: 18, c: "255,200,110", a: 0.7 }); }
+    };
+    if (ux + uy > 0) { boiler(); mast(); } else { mast(); boiler(); }
+  }
+
   function drawProp(p, m, t) {
+    if (p.kind === "crane") return drawCrane(p, m, t);
     const { x, y } = p;
     const [cx, cy] = P(x + 0.5, y + 0.5);
     if (p.kind === "tree") {
@@ -1653,7 +1719,7 @@
     // depth-sorted scene
     const items = [];
     for (const b of buildings) items.push({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d, h: b.h + (b.roof.h || 0) + 100, draw: () => drawBuildingItem(b, m, t) });
-    for (const p of props) items.push({ x0: p.x + 0.1, y0: p.y + 0.1, x1: p.x + 0.9, y1: p.y + 0.9, h: p.kind === "mast" || p.kind === "watertower" ? 80 : 40, draw: () => drawProp(p, m, t) });
+    for (const p of props) items.push({ x0: p.x + 0.1, y0: p.y + 0.1, x1: p.x + 0.9, y1: p.y + 0.9, h: p.kind === "mast" || p.kind === "watertower" || p.kind === "crane" ? 80 : 40, draw: () => drawProp(p, m, t) });
     for (const p of people) if (!p.inside) items.push({ x0: p.x - 0.15, y0: p.y - 0.15, x1: p.x + 0.15, y1: p.y + 0.15, h: 24, draw: () => drawPerson(p) });
     items.push({ x0: tram.x - 0.8, y0: 14.18, x1: tram.x + 0.8, y1: 14.82, h: 30, draw: () => drawTram(m) });
     items.push({ x0: trailerX(), y0: 14.2, x1: trailerX() + TRAILER.len, y1: 14.8, h: 16, draw: () => drawTrailer(m) });
