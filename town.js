@@ -56,6 +56,8 @@
   const isStreet = (x, y) => y === 6 || y === 14 || x === 7 || x === 15 || (y === 18 && x >= 22) || y === 26;
   const isPlaza = (x, y) => x >= 8 && x <= 14 && y >= 7 && y <= 13;
   const isDock = (x, y) => x >= 16 && x <= 21 && y >= 15 && y <= 21;
+  const RINK = { x: 22, y: 19, w: 4, d: 5 }; // the ice rink, off the harbour street
+  const isRink = (x, y) => x >= RINK.x && x < RINK.x + RINK.w && y >= RINK.y && y < RINK.y + RINK.d;
 
   const B = (o) => Object.assign({ occ: 0, chimneys: [], windows: true, lit: false }, o);
   const buildings = [
@@ -119,6 +121,7 @@
   prop("brazier", 14, 11);
   prop("chesstable", 9, 9);
   prop("crane", 21, 19);
+  prop("rinklamp", 26, 19); prop("rinklamp", 26, 23); prop("rinklamp", 22, 24); prop("rinklamp", 25, 24); prop("skaterack", 26, 21);
   const lampSpots = [[6, 5], [14, 5], [6, 13], [8, 7], [14, 7], [8, 13], [14, 13], [6, 15], [14, 15], [16, 15], [20, 15], [21, 7], [4, 15], [2, 15]];
   const lamps = [];
   lampSpots.forEach(([x, y]) => { const p = { kind: "lamp", x, y, lit: false }; props.push(p); lamps.push(p); });
@@ -127,7 +130,7 @@
   const blocked = Array.from({ length: N }, () => Array(N).fill(false));
   for (const b of buildings) for (let i = b.x; i < b.x + b.w; i++) for (let j = b.y; j < b.y + b.d; j++) blocked[j][i] = true;
   for (const p of props) blocked[p.y][p.x] = true;
-  const walk = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => !blocked[y][x] && (isStreet(x, y) || isPlaza(x, y) || isDock(x, y))));
+  const walk = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => !blocked[y][x] && (isStreet(x, y) || isPlaza(x, y) || isDock(x, y) || isRink(x, y))));
   for (const b of buildings) { const [x, y] = b.doorTile; walk[y][x] = true; }
   const nearWalk = (x, y) => [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && walk[b][a]);
   lamps.forEach((l) => (l.stand = nearWalk(l.x, l.y)));
@@ -158,14 +161,18 @@
     mast: [18, 18], dock: [17, 17], market: [10, 11], crates: [20, 20], pump: [13, 9], watchspot: [10, 9], sundial: [12, 9], noticeboard: [9, 10], telegraph: [20, 14], watertower: [22, 6], flight: [10, 8], garden: [7, 22],
     catstep: [7, 8], catbench: [12, 9], catpigeons: [12, 9], catmarket: [11, 11],
     carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12], chessW: [8, 9], chessE: [10, 9], crane: [21, 18],
+    iceA: [22, 19], iceB: [25, 19], iceC: [25, 23], iceD: [22, 23], iceE: [23, 20], iceF: [24, 20], iceG: [24, 22], iceH: [23, 22],
   };
+  const rinkLit = (m) => m >= 17 * 60 && m < 23 * 60;
   const brazierLit = (m) => m >= 14 * 60 && m < 23 * 60;
   const placeTile = (id) => (byId[id] ? byId[id].doorTile : id === "airship" ? places.mast : places[id]);
-  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", crane: "the dock crane", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", airship: "the airship" }[id] || id);
+  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", crane: "the dock crane", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", iceA: "the ice rink", iceB: "the ice rink", iceC: "the ice rink", iceD: "the ice rink", iceE: "the ice rink", iceF: "the ice rink", iceG: "the ice rink", iceH: "the ice rink", airship: "the airship" }[id] || id);
 
   // ---------------------------------------------------------------- townsfolk
   const S = (at, steps, label) => ({ at: hm(at), steps, label });
   const go = (to, extra) => Object.assign({ go: to }, extra);
+  // a few laps of the rink, each spot a corner of the loop; the skater calls out once a set
+  const laps = (spots, n, say) => Array.from({ length: spots.length * n }, (_, i) => go(spots[i % spots.length], i ? {} : { say }));
   const people = [
     {
       id: "ada", name: "Ada Cogsworth", role: "Inventor", home: "house1",
@@ -314,6 +321,7 @@
         S("11:50", [go("benchS", { stay: 30, say: "Bread and dripping, black thumbs" }), go("sweephouse")], "Lunch on the bench"),
         S("13:20", [go("cottageN", { stay: 8, say: "A clean flue for the lamplighter", carry: "brush", act: "sweep", enter: false }), go("cottageNE", { stay: 8, say: "Mind the soot, Miss Steamwright", act: "sweep", enter: false }), go("clockshop", { stay: 8, say: "Not a speck on your springs, Mr Thimble", act: "sweep", enter: false }), go("tavern", { stay: 12, say: "Two chimneys at the Kettle, double rate", act: "sweep", enter: false }), go("sweephouse", { carry: null })], "Sweeping the east end chimneys"),
         S("16:30", [go("baths", { stay: 3, say: "A hot soak, and the soot comes off" }), go("baths"), { wait: 35 }, go("sweephouse")], "A soak at the steam baths"),
+        S("17:30", [...laps(["iceE", "iceF", "iceG", "iceH"], 4, "Clean as a whistle and twice as quick"), { loop: true }], "Skating on the ice rink with Winifred"),
         S("19:00", [go("tavern", { stay: 90, say: "Shake a sweep's hand for luck" }), go("sweephouse")], "An evening at the Kettle"),
         S("21:30", [go("sweephouse")], "Home to sleep"),
       ],
@@ -327,6 +335,7 @@
         S("11:20", [go("tavern", { stay: 5, say: "Clean towels for the Kettle, Fergus", carry: "towels", enter: false }), go("kiosk", { stay: 5, say: "Tea towels, Miss Fenwick, fresh and warm", enter: false }), go("baths", { carry: null })], "Taking clean towels round"),
         S("12:40", [go("dock", { stay: 25, say: "Sea air after all that steam" }), go("baths")], "Lunch on the docks"),
         S("16:25", [go("baths", { stay: 10, say: "Hot water's ready, Mr Sootworth", carry: "towels", enter: false }), go("baths", { carry: null })], "Waiting on Silas with a warm towel"),
+        S("17:20", [...laps(["iceA", "iceB", "iceC", "iceD"], 3, "Best use of bathwater yet, Mr Sootworth"), { loop: true }], "Skating on the ice rink with Silas"),
         S("19:40", [go("tavern", { stay: 70, say: "Steam all day, and a cold cider at night" }), go("baths")], "An evening at the Kettle"),
         S("21:50", [go("baths")], "Home to sleep"),
       ],
@@ -395,6 +404,8 @@
     if (s.act === "tower") { state.tower = 1; const w = props.find((q) => q.kind === "watertower"); puff({ x: w.x + 0.5, y: w.y + 0.5, z: 66 }, 10, "#e4e0d8"); }
   }
 
+  const onIce = (p) => isRink(Math.floor(p.x), Math.floor(p.y));
+
   function updatePerson(p, dt) {
     const m = state.min % 1440;
     const idx = entryIndex(p, m);
@@ -421,9 +432,9 @@
         while (budget > 0 && p.path.length) {
           const [tx, ty] = p.path[0];
           const dx = tx + 0.5 - p.x, dy = ty + 0.5 - p.y, dist = Math.hypot(dx, dy);
-          const stepLen = WALK * budget;
+          const pace = onIce(p) ? WALK * 1.6 : WALK, stepLen = pace * budget;
           if (dx || dy) p.face = dx - dy >= 0 ? 1 : -1;
-          if (dist <= stepLen) { p.x = tx + 0.5; p.y = ty + 0.5; p.path.shift(); budget -= dist / WALK; }
+          if (dist <= stepLen) { p.x = tx + 0.5; p.y = ty + 0.5; p.path.shift(); budget -= dist / pace; }
           else { p.x += (dx / dist) * stepLen; p.y += (dy / dist) * stepLen; budget = 0; }
           p.step += stepLen * 6;
         }
@@ -594,6 +605,21 @@
           c.fillStyle = ["rgba(20,14,10,0.45)", "rgba(150,80,40,0.45)", "rgba(120,110,70,0.45)", "rgba(200,170,120,0.18)", "rgba(20,14,10,0.3)"][k];
           c.fillRect(Math.round(cx + (a - 0.5) * 22), Math.round(cy + (b - 0.5) * 9), k === 2 ? 1 : 2, k === 2 ? 2 : 1);
         }
+      }
+    }
+    // the ice rink: bathwater frozen inside a low timber kerb, scored by skates
+    {
+      const { x: rx, y: ry, w: rw, d: rd } = RINK, e = 0.1;
+      poly(c, [P(rx - e, ry), P(rx + rw + e, ry), P(rx + rw + e, ry + rd + e), P(rx - e, ry + rd + e)], "#6b4a2a", "#2a1a10");
+      poly(c, [P(rx + e, ry + e), P(rx + rw - e, ry + e), P(rx + rw - e, ry + rd - e), P(rx + e, ry + rd - e)], "#a9c6cc", "#e4eeee");
+      for (let y = ry; y < ry + rd; y++) for (let x = rx; x < rx + rw; x++) for (let k = 0; k < 4; k++) {
+        const [px, py] = P(x + 0.2 + hash(x * 7 + k, y * 5) * 0.6, y + 0.2 + hash(y * 9 + k, x * 3) * 0.6);
+        c.fillStyle = k % 2 ? "#c6dcde" : "#93b3bc"; c.fillRect(Math.round(px), Math.round(py), k < 2 ? 4 : 2, 1);
+      }
+      // the two worn loops the skaters keep to
+      c.lineWidth = 1;
+      for (const [o, col] of [[0.5, "#dcebea"], [0.62, "#8fb0ba"], [1.5, "#dcebea"], [1.62, "#8fb0ba"]]) {
+        poly(c, [P(rx + o, ry + o), P(rx + rw - o, ry + o), P(rx + rw - o, ry + rd - o), P(rx + o, ry + rd - o)], null, col);
       }
     }
     // brass gear mosaic in the square
@@ -1362,6 +1388,26 @@
       ctx.fillStyle = "#e8dcc0"; ctx.fillRect(bx - 10, by - 9, 5, 4); ctx.strokeStyle = "#6b4a2a"; ctx.strokeRect(bx - 10.5, by - 9.5, 6, 5);
       ctx.fillStyle = "#7a4022"; ctx.fillRect(bx - 9, by - 8, 3, 2); ctx.fillStyle = "#e8dcc0"; ctx.fillRect(bx - 9, by - 8, 1, 1);
       if (lit) lights.push({ x: bx, y: by - 16, r: 22, c: "255,150,70", a: 0.85 * glow });
+    } else if (p.kind === "rinklamp") {
+      // a paper lantern on a crooked iron post beside the ice, lit from five till eleven
+      const lx = Math.round(cx), ly = Math.round(cy);
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(lx - 3, ly - 1, 7, 2);
+      ctx.fillStyle = "#2a2a2e"; ctx.fillRect(lx, ly - 24, 1, 24); ctx.fillRect(lx - 1, ly - 2, 3, 2); ctx.fillRect(lx - 5, ly - 24, 6, 1); ctx.fillRect(lx - 5, ly - 23, 1, 2);
+      const on = rinkLit(m);
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(lx - 6, ly - 21, 3, 1); ctx.fillRect(lx - 6, ly - 14, 3, 1);
+      ctx.fillStyle = on ? "#ffd27a" : "#d8c8a0"; ctx.fillRect(lx - 7, ly - 20, 5, 6);
+      ctx.fillStyle = on ? "#ff9a4a" : "#b8302a"; ctx.fillRect(lx - 7, ly - 18, 5, 2);
+      if (on) lights.push({ x: lx - 4, y: ly - 17, r: 28, c: "255,205,120", a: 0.9 });
+    } else if (p.kind === "skaterack") {
+      // a timber rack of spare skates under a little painted board
+      box(x + 0.35, y + 0.1, 0, 0.12, 0.12, 13, "#6b4a2a");
+      box(x + 0.35, y + 0.78, 0, 0.12, 0.12, 13, "#6b4a2a");
+      box(x + 0.33, y + 0.06, 13, 0.16, 0.88, 2, "#8a5a32");
+      for (let k = 0; k < 3; k++) {
+        const [sx, sy] = P(x + 0.48, y + 0.3 + k * 0.2, 11), qx = Math.round(sx), qy = Math.round(sy);
+        ctx.fillStyle = ["#8a2420", "#2a1a10", "#4f8a8c"][k]; ctx.fillRect(qx - 1, qy, 2, 3); ctx.fillRect(qx - 1, qy + 3, 3, 1);
+        ctx.fillStyle = "#e4eeee"; ctx.fillRect(qx - 1, qy + 5, 4, 1);
+      }
     } else if (p.kind === "mast") {
       const top = 66;
       const legs = [[x + 0.15, y + 0.15], [x + 0.85, y + 0.15], [x + 0.85, y + 0.85], [x + 0.15, y + 0.85]];
@@ -1433,7 +1479,8 @@
     const [fx, fy] = P(p.x, p.y);
     const x = Math.round(fx), y = Math.round(fy);
     const L = p.look, walking = p.path && p.path.length;
-    const ph = walking ? Math.floor(p.step) % 2 : 0;
+    const skating = walking && onIce(p);
+    const ph = walking ? Math.floor(skating ? p.step / 5 : p.step) % 2 : 0;
     if (L.cat) {
       // a small ginger cat: trots when walking, sits up with its tail curled when it stops
       const t = performance.now() / 1000, d = p.face;
@@ -1462,8 +1509,15 @@
     ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(x - 3, y - 1, 7, 2);
     // legs
     ctx.fillStyle = "#2a2220";
-    ctx.fillRect(x - 2, y - 4 - (ph ? 1 : 0), 2, 4 - (ph ? 0 : 0));
-    ctx.fillRect(x + 1, y - 4 - (ph ? 0 : walking ? 1 : 0), 2, 4);
+    if (skating) {
+      // a long glide on one foot with the other pushed out behind, steel blades under both
+      const d = p.face, front = d > 0 ? x + (ph ? 1 : 0) : x - (ph ? 2 : 1), back = d > 0 ? x - 4 : x + 3;
+      ctx.fillRect(front, y - 4, 2, 4); ctx.fillRect(d > 0 ? x - 3 : x + 2, y - 4, 2, 1); ctx.fillRect(back, y - 3 - ph, 2, 2);
+      ctx.fillStyle = "#eef4f4"; ctx.fillRect(front - 1, y, 4, 1); ctx.fillRect(back - 1, y - 1 - ph, 3, 1);
+    } else {
+      ctx.fillRect(x - 2, y - 4 - (ph ? 1 : 0), 2, 4 - (ph ? 0 : 0));
+      ctx.fillRect(x + 1, y - 4 - (ph ? 0 : walking ? 1 : 0), 2, 4);
+    }
     // coat
     ctx.fillStyle = L.coat; ctx.fillRect(x - 3, y - 11, 7, 7);
     ctx.fillStyle = shade(L.coat, 0.7); ctx.fillRect(x + (p.face > 0 ? 2 : -3), y - 11, 2, 7);
@@ -1949,6 +2003,7 @@
   function activity(p) {
     if (p.inside === "airship") return airship(state.min % 1440).vis ? "Aboard the airship" : "Away on the airship";
     if (p.inside) return `Inside ${placeName(p.inside)}`;
+    if (onIce(p) && !p.inside && p.path) return p.doing;
     if (p.path && p.path.length) return `Walking to ${p.going}`;
     return p.now || p.doing;
   }
@@ -2067,7 +2122,7 @@
       if (b.x < 0 || b.y < 0 || b.x + b.w > N || b.y + b.d > N) out.push(`${b.id} is outside the map`);
       for (const o of buildings) if (o !== b && b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.d && o.y < b.y + b.d) out.push(`${b.id} overlaps ${o.id}`);
       for (const p of props) if (p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.d) out.push(`${b.id} covers a ${p.kind} at ${p.x},${p.y}`);
-      for (let i = b.x; i < b.x + b.w; i++) for (let j = b.y; j < b.y + b.d; j++) if (isStreet(i, j) || isPlaza(i, j) || isDock(i, j)) out.push(`${b.id} sits on a street at ${i},${j}`);
+      for (let i = b.x; i < b.x + b.w; i++) for (let j = b.y; j < b.y + b.d; j++) if (isStreet(i, j) || isPlaza(i, j) || isDock(i, j) || isRink(i, j)) out.push(`${b.id} sits on a street at ${i},${j}`);
       if (!reach(b.doorTile)) out.push(`${b.id} door ${b.doorTile} cannot be reached`);
     }
     const tiles = new Set();

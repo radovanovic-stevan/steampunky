@@ -39,7 +39,8 @@ values are referenced by schedules).
   `S("HH:MM", steps, label)` entries in time order; steps are `go(place, { stay, say, carry,
   act, enter })`, `{ wait }`, `{ act }`, `{ lamps }` and `{ loop: true }`.
 - The map is `N` x `N` tiles. Streets are the rows `y = 6`, `y = 14` and the columns `x = 7`,
-  `x = 15`; the plaza is `x 8-14, y 7-13`; the dock is `x >= 16, y >= 15`. Buildings and props
+  `x = 15`; the plaza is `x 8-14, y 7-13`; the dock is `x >= 16, y >= 15`; the ice
+  rink (`RINK`) is `x 22-25, y 19-23`. Buildings and props
   may not sit on those tiles.
 
 ## When the town runs out of room
