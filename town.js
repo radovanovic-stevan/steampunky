@@ -122,6 +122,7 @@
   prop("chesstable", 9, 9);
   prop("crane", 21, 19);
   prop("rinklamp", 26, 19); prop("rinklamp", 26, 23); prop("rinklamp", 22, 24); prop("rinklamp", 25, 24); prop("skaterack", 26, 21);
+  prop("rocketrack", 18, 16);
   const lampSpots = [[6, 5], [14, 5], [6, 13], [8, 7], [14, 7], [8, 13], [14, 13], [6, 15], [14, 15], [16, 15], [20, 15], [21, 7], [4, 15], [2, 15]];
   const lamps = [];
   lampSpots.forEach(([x, y]) => { const p = { kind: "lamp", x, y, lit: false }; props.push(p); lamps.push(p); });
@@ -160,13 +161,13 @@
     coal: [21, 14], yard: [4, 6], fountain: [10, 10], benchN: [11, 9], benchS: [11, 11], pigeons: [12, 10],
     mast: [18, 18], dock: [17, 17], market: [10, 11], crates: [20, 20], pump: [13, 9], watchspot: [10, 9], sundial: [12, 9], noticeboard: [9, 10], telegraph: [20, 14], watertower: [22, 6], flight: [10, 8], garden: [7, 22],
     catstep: [7, 8], catbench: [12, 9], catpigeons: [12, 9], catmarket: [11, 11],
-    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12], chessW: [8, 9], chessE: [10, 9], crane: [21, 18],
+    carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12], chessW: [8, 9], chessE: [10, 9], crane: [21, 18], rockets: [17, 16], rocketview: [16, 17],
     iceA: [22, 19], iceB: [25, 19], iceC: [25, 23], iceD: [22, 23], iceE: [23, 20], iceF: [24, 20], iceG: [24, 22], iceH: [23, 22],
   };
   const rinkLit = (m) => m >= 17 * 60 && m < 23 * 60;
   const brazierLit = (m) => m >= 14 * 60 && m < 23 * 60;
   const placeTile = (id) => (byId[id] ? byId[id].doorTile : id === "airship" ? places.mast : places[id]);
-  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", crane: "the dock crane", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", iceA: "the ice rink", iceB: "the ice rink", iceC: "the ice rink", iceD: "the ice rink", iceE: "the ice rink", iceF: "the ice rink", iceG: "the ice rink", iceH: "the ice rink", airship: "the airship" }[id] || id);
+  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", crane: "the dock crane", rockets: "the rocket rack", rocketview: "the rocket rack", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", iceA: "the ice rink", iceB: "the ice rink", iceC: "the ice rink", iceD: "the ice rink", iceE: "the ice rink", iceF: "the ice rink", iceG: "the ice rink", iceH: "the ice rink", airship: "the airship" }[id] || id);
 
   // ---------------------------------------------------------------- townsfolk
   const S = (at, steps, label) => ({ at: hm(at), steps, label });
@@ -184,6 +185,7 @@
         S("13:00", [go("flight", { stay: 45, say: "Up she goes, my little ornithopter", carry: "ornithopter" }), go("workshop", { carry: null })], "Flying her ornithopter over the square"),
         S("16:20", [{ act: "boom", big: true }, { wait: 2 }, go("yard", { stay: 15, say: "EUREKA! ...wait, no." }), go("workshop")], "Another experiment"),
         S("19:00", [go("tavern")], "Evening at the tavern"),
+        S("20:50", [go("rockets", { stay: 38, say: "Stand back, the fuses are only mostly tested" }), go("tavern")], "Letting off rockets at the docks"),
         S("22:30", [go("house1")], "Home to sleep"),
       ],
     },
@@ -242,6 +244,7 @@
         S("17:10", [go("watertower", { stay: 10, say: "Letting the tower down into the boiler", act: "tower" }), go("boiler", { stay: 4, say: "Stoking the boiler", act: "stoke", enter: false })], "Opening the water tower valve"),
         S("17:35", [go("coal", { stay: 4, say: "Shovelling coal", carry: "coal" }), go("boiler", { stay: 4, say: "Stoking the boiler", act: "stoke", carry: null, enter: false }), { loop: true }], "Keeping the boiler fed"),
         S("18:00", [go("tavern")], "A pint at the Kettle"),
+        S("20:52", [go("rocketview", { stay: 16 }), go("rocketview", { stay: 20, say: "Make the last one a cog, Ada" })], "Watching Ada's rockets"),
         S("21:30", [go("cottageNE")], "Home to sleep"),
       ],
     },
@@ -1398,6 +1401,30 @@
       ctx.fillStyle = on ? "#ffd27a" : "#d8c8a0"; ctx.fillRect(lx - 7, ly - 20, 5, 6);
       ctx.fillStyle = on ? "#ff9a4a" : "#b8302a"; ctx.fillRect(lx - 7, ly - 18, 5, 2);
       if (on) lights.push({ x: lx - 4, y: ly - 17, r: 28, c: "255,205,120", a: 0.9 });
+    } else if (p.kind === "rocketrack") {
+      // Ada's rocket rack: a tilted timber trestle that empties as the evening's rockets go up
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(cx, cy, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+      box(x + 0.12, y + 0.2, 0, 0.1, 0.6, 9, "#6b4a2a"); box(x + 0.78, y + 0.2, 0, 0.1, 0.6, 9, "#6b4a2a");
+      const gone = rocketsFired(m);
+      for (let row = 0; row < 2; row++) {
+        box(x + 0.1, y + 0.25 + row * 0.4, 7, 0.8, 0.12, 2, "#8a5a32");
+        for (let k = 0; k < ROCKETS.n / 2; k++) {
+          const i = row * (ROCKETS.n / 2) + k;
+          if (i < gone) continue;
+          const [a, b] = P(x + 0.2 + k * 0.3, y + 0.31 + row * 0.4, 9), qx = Math.round(a), qy = Math.round(b);
+          ctx.fillStyle = "#c9b48a"; ctx.fillRect(qx, qy - 1, 1, 5);
+          ctx.fillStyle = ROCKET_COLORS[i % 3]; ctx.fillRect(qx - 1, qy - 7, 3, 6);
+          ctx.fillStyle = "#f3e6c8"; ctx.fillRect(qx - 1, qy - 4, 3, 1);
+          ctx.fillStyle = "#c9a54a"; ctx.fillRect(qx - 1, qy - 8, 3, 1); ctx.fillRect(qx, qy - 10, 1, 2);
+        }
+      }
+      // a storm lantern on the near post while the show is on
+      if (m >= 20 * 60 + 50 && m < 21 * 60 + 35) {
+        const [a, b] = P(x + 0.12, y + 0.85, 11), qx = Math.round(a), qy = Math.round(b);
+        ctx.fillStyle = "#c9a54a"; ctx.fillRect(qx - 2, qy - 5, 4, 1); ctx.fillRect(qx - 2, qy, 4, 1);
+        ctx.fillStyle = "#ffd27a"; ctx.fillRect(qx - 2, qy - 4, 4, 4);
+        lights.push({ x: qx, y: qy - 2, r: 34, c: "255,205,120", a: 0.85 });
+      }
     } else if (p.kind === "skaterack") {
       // a timber rack of spare skates under a little painted board
       box(x + 0.35, y + 0.1, 0, 0.12, 0.12, 13, "#6b4a2a");
@@ -1676,6 +1703,61 @@
     if (Math.random() < 0.15) particles.push({ x: cx - 8, y: cy + 14, vx: -6, vy: -3, r: 1.5, life: 0, max: 1.6, color: "#cfcac0" });
   }
 
+  // Ada's fireworks: from nine each evening the rockets go up one by one from the rack on the
+  // docks, and every third one (the last included) bursts into a turning brass cog
+  const ROCKETS = { from: 21 * 60 + 1, every: 4, rise: 1.8, burst: 4.5, n: 6, top: 222 };
+  const ROCKET_COLORS = ["#c0392e", "#4f9a84", "#d9a441"];
+  const rocketsFired = (m) => clamp(Math.floor((m - ROCKETS.from) / ROCKETS.every) + 1, 0, ROCKETS.n);
+  // the rockets in the air at minute m; k runs 0 to 1 over the climb, then over the burst
+  function rocketsUp(m) {
+    const rack = props.find((q) => q.kind === "rocketrack"), out = [];
+    for (let i = 0; i < ROCKETS.n; i++) {
+      const age = m - ROCKETS.from - i * ROCKETS.every;
+      if (age < 0 || age > ROCKETS.rise + ROCKETS.burst) continue;
+      const [x0, y0] = P(rack.x + 0.5, rack.y + 0.5, 14);
+      const drift = (hash(i, 21) - 0.5) * 110, top = ROCKETS.top + (hash(21, i) - 0.5) * 50;
+      const rising = age < ROCKETS.rise, k = rising ? age / ROCKETS.rise : (age - ROCKETS.rise) / ROCKETS.burst;
+      const at = (q) => [x0 + drift * q, y0 - top * (1 - (1 - q) * (1 - q))];
+      out.push({ i, rising, k, at, pos: at(rising ? k : 1), cog: i % 3 === 2 });
+    }
+    return out;
+  }
+  function lightRockets(m) {
+    for (const f of rocketsUp(m)) {
+      const [x, y] = f.pos;
+      if (f.rising) lights.push({ x, y, r: 16, c: "255,200,120", a: 0.8 });
+      else lights.push({ x, y, r: 110, c: ["255,120,90", "130,225,195", "255,200,100"][f.i % 3], a: 0.7 * (1 - f.k) });
+    }
+  }
+  function drawRockets(m) {
+    for (const f of rocketsUp(m)) {
+      const [x, y] = f.pos;
+      if (f.rising) {
+        for (let j = 1; j < 9; j++) { const [a, b] = f.at(Math.max(0, f.k - j * 0.025)); ctx.globalAlpha = 1 - j / 9; ctx.fillStyle = j < 3 ? "#ffe08a" : "#e8702a"; ctx.fillRect(Math.round(a), Math.round(b), 1, 2); }
+        ctx.globalAlpha = 1; ctx.fillStyle = "#fff3cf"; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 3);
+        continue;
+      }
+      const grow = 1 - Math.pow(1 - f.k, 3), fall = f.k * f.k * 14, fade = clamp((1 - f.k) * 1.8, 0, 1);
+      const spark = (r, a, color, size) => { ctx.fillStyle = color; ctx.fillRect(Math.round(x + Math.cos(a) * r * grow), Math.round(y + Math.sin(a) * r * grow + fall), size, size); };
+      ctx.globalAlpha = fade;
+      if (f.cog) {
+        // eight teeth, a rim, four spokes and a hub, turning slowly as it falls
+        const turn = f.k * 0.9;
+        for (let j = 0; j < 128; j++) spark(Math.floor(j / 8) % 2 ? 39 : 49, turn + (j / 128) * Math.PI * 2, j % 3 ? "#ffcf5a" : "#fff0b8", 2);
+        for (let j = 0; j < 32; j++) spark(13, turn + (j / 32) * Math.PI * 2, "#ff9a4a", 1);
+        for (let j = 0; j < 4; j++) for (let r = 17; r < 38; r += 4) spark(r, turn + (j * Math.PI) / 2, "#ffcf5a", 1);
+      } else {
+        const color = ["#ff6a4a", "#7fe0c0"][f.i % 3];
+        for (let j = 0; j < 80; j++) {
+          const a = hash(j, f.i) * Math.PI * 2, r = 50 * Math.sqrt(0.08 + 0.92 * hash(f.i + 3, j));
+          spark(r, a, j % 4 ? color : "#ffe6a0", 2);
+          ctx.globalAlpha = fade * 0.45; spark(r * 0.8, a, color, 1); ctx.globalAlpha = fade;
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
   // ---------------------------------------------------------------- see-through buildings
   // A building fades when it hides someone (more so the person being followed) or when the
   // pointer rests on it. With walls down every building is cut to a low stub instead.
@@ -1807,6 +1889,7 @@
     ctx.globalAlpha = 1;
     drawPostBalloon(m, t);
     if (ship.vis) drawAirship(ship, t);
+    lightRockets(m);
 
     // night: darken, then cut holes for lights and add a warm glow
     const [alpha, tint] = sample(LIGHT, m);
@@ -1832,6 +1915,7 @@
       }
       ctx.globalCompositeOperation = "source-over";
     }
+    drawRockets(m);
   }
 
   // ---------------------------------------------------------------- camera & screen
