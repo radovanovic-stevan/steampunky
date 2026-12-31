@@ -63,7 +63,7 @@
   const buildings = [
     B({ id: "workshop", name: "Cogsworth Workshop", x: 1, y: 2, w: 5, d: 4, h: 30, wall: "#6e3a2a", roof: { type: "gable", dir: "x", h: 14, color: "#4f8a78" }, door: { face: "y", u: 2.5 }, chim: [[1, 1, 26]], gear: { face: "x", v: 1.4, z: 18, r: 7, teeth: 10, speed: 1.4 }, sign: "gear", ports: true, tesla: true, pipe: true }),
     B({ id: "cottageN", name: "Lamplighter's Cottage", x: 8, y: 3, w: 2, d: 3, h: 18, wall: "#7a6450", roof: { type: "gable", dir: "y", h: 10, color: "#3a3632" }, door: { face: "y", u: 0.5 }, chim: [[1.6, 0.6, 16]], turbine: true }),
-    B({ id: "clock", name: "Clocktower", x: 10, y: 3, w: 3, d: 3, h: 74, wall: "#8a7658", roof: { type: "spire", h: 34, color: "#4f8a78" }, door: { face: "y", u: 1.5 }, clock: true, windows: "tower", plates: true }),
+    B({ id: "clock", name: "Clocktower", x: 10, y: 3, w: 3, d: 3, h: 74, wall: "#8a7658", roof: { type: "spire", h: 34, color: "#4f8a78" }, door: { face: "y", u: 1.5 }, clock: true, windows: "tower", plates: true, timeball: true }),
     B({ id: "boiler", name: "Boiler House", x: 16, y: 1, w: 4, d: 5, h: 34, wall: "#5a2e22", roof: { type: "gable", dir: "y", h: 12, color: "#3a3632" }, door: { face: "y", u: 1.5 }, stack: { u: 1.2, v: 1.2, h: 92 }, gear: { face: "y", u: 3.1, z: 20, r: 9, teeth: 12, speed: -0.9 }, gauge: true, ports: true, plates: true, pipe: true }),
     B({ id: "cottageNE", name: "Engineer's Cottage", x: 20, y: 3, w: 2, d: 3, h: 18, wall: "#6b4a30", roof: { type: "gable", dir: "y", h: 10, color: "#b06a3b" }, door: { face: "y", u: 0.5 }, chim: [[1.5, 0.7, 16]], horn: true }),
     B({ id: "bakery", name: "Bunsworth Bakery", x: 3, y: 7, w: 4, d: 3, h: 22, wall: "#a8784e", roof: { type: "gable", dir: "x", h: 12, color: "#8f4b35" }, door: { face: "x", v: 1.5 }, chim: [[0.8, 1.2, 18]], sign: "loaf", pipe: true, gear: { face: "y", u: 3.2, z: 14, r: 5, teeth: 8, speed: 0.8 } }),
@@ -281,6 +281,7 @@
         S("08:00", [go("clockshop", { stay: 2, say: "Springs and escapements" })], "Opening the clock shop"),
         S("08:50", [go("sundial", { stay: 8, say: "The sun is four minutes slow" }), go("clockshop")], "Checking the sundial against his watch"),
         S("09:30", [go("clock", { stay: 8, say: "Winding the great spring" }), go("clockshop")], "Winding the clocktower"),
+        S("11:18", [go("clock", { stay: 40, say: "Up goes the time ball" })], "Hoisting the time ball for noon"),
         S("12:00", [go("kiosk", { stay: 14, say: "Tea, and a moment's quiet", enter: false }), go("clockshop")], "Tea at the kiosk"),
         S("13:00", [go("watchspot", { stay: 22, say: "Your watch is two minutes fast, Captain", carry: "watch" }), go("clockshop", { carry: null })], "Setting Captain Rook's pocket watch"),
         S("14:00", [go("chessE", { stay: 30, say: "Check, Miss Inkwell. Mind your clock" }), go("clockshop")], "A game of chess with Hettie"),
@@ -795,7 +796,8 @@
       const apex = P(x + w / 2, y + d / 2, h + 3 + rh);
       poly(ctx, [P(x, y + d, h + 3), P(x + w, y + d, h + 3), apex], rc, OUTLINE);
       poly(ctx, [P(x + w, y, h + 3), P(x + w, y + d, h + 3), apex], shade(rc, 0.75), OUTLINE);
-      ctx.fillStyle = "#c9a54a"; ctx.fillRect(Math.round(apex[0]) - 0.5, Math.round(apex[1]) - 7, 1, 7);
+      if (b.timeball) drawTimeBall(Math.round(apex[0]), Math.round(apex[1]), m, night);
+      else { ctx.fillStyle = "#c9a54a"; ctx.fillRect(Math.round(apex[0]) - 0.5, Math.round(apex[1]) - 7, 1, 7); }
       // bell swing on the hour
       const minute = m % 60, swing = minute < 2 ? Math.sin(t * 9) * 2 : 0;
       const [bx2, by2] = P(x + w / 2, y + d, h - 10);
@@ -1639,6 +1641,29 @@
     p.screen = [x, y - 10];
   }
 
+  // Ignatius Thimble's time ball: hoisted up the clocktower's mast before noon and midnight,
+  // and let fall on the stroke of twelve
+  function timeBallLift(m) {
+    const q = m % 720;
+    if (q < 1.6) return 1 - (q / 1.6) ** 2;
+    if (q < 3.2) return Math.sin(((q - 1.6) / 1.6) * Math.PI) * 0.12; // one small bounce
+    if (q >= 702) { const k = Math.min(1, (q - 702) / 12); return k * k * (3 - 2 * k); }
+    return 0;
+  }
+  function drawTimeBall(ax, ay, m, night) {
+    const by = Math.round(ay - 9 - timeBallLift(m) * 20);
+    // iron mast with a brass collar, a crosstree and a cap
+    ctx.fillStyle = "#2e2a26"; ctx.fillRect(ax - 1, ay - 36, 2, 37);
+    ctx.fillStyle = "#8a6a2a"; ctx.fillRect(ax - 3, ay - 3, 6, 2);
+    ctx.fillStyle = "#c9a54a"; ctx.fillRect(ax - 4, ay - 36, 8, 1); ctx.fillRect(ax - 1, ay - 39, 2, 3);
+    // the ball: brass with a red band, glowing from a lamp inside after dark
+    ctx.fillStyle = "#2a1a10"; ctx.beginPath(); ctx.arc(ax, by, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = night ? "#ffd27a" : "#d9a441"; ctx.beginPath(); ctx.arc(ax, by, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#a8322a"; ctx.fillRect(ax - 5, by - 1, 10, 2);
+    ctx.fillStyle = "#fff0c0"; ctx.fillRect(ax - 3, by - 4, 2, 2);
+    if (night) lights.push({ x: ax, y: by, r: 22, c: "255,200,110", a: 0.85 });
+  }
+
   // Odette's post balloon: tethered to a winch on the post office roof, let up high by day
   // and wound down to rest on the roof through the night, with a lantern under its basket
   const postBalloonAnchor = (b) => [b.x + 1.2, b.y + 2.6];
@@ -1767,7 +1792,7 @@
     const { x, y, w, d, h } = b, r = b.roof, top = h + (r.h || 0);
     const pts = [];
     for (const z of [0, h]) pts.push([x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]);
-    if (r.type === "spire") pts.push([x + w / 2, y + d / 2, top + 3]);
+    if (r.type === "spire") pts.push([x + w / 2, y + d / 2, top + 3 + (b.timeball ? 39 : 0)]);
     else if (r.type === "flat") pts.push([x, y, top], [x + w, y, top], [x + w, y + d, top], [x, y + d, top]);
     else if (r.dir === "x") pts.push([x, y + d / 2, top], [x + w, y + d / 2, top]);
     else pts.push([x + w / 2, y, top], [x + w / 2, y + d, top]);
@@ -2036,6 +2061,8 @@
     const hour = Math.floor(state.min / 60);
     if (hour !== state.lastHour) {
       if (state.lastHour >= 0 && state.speed > 0) { const c = byId.clock; const [bx, by] = P(c.x + c.w / 2, c.y + c.d, c.h + 6); floaters.push({ x: bx, y: by, text: `♪ Bong × ${((hour % 12) || 12)}`, t: now, dur: 2200 }); }
+      // a breath of steam as the time ball lands at noon and midnight
+      if (state.lastHour >= 0 && hour % 12 === 0 && !state.walls) { const c = byId.clock; puff({ x: c.x + c.w / 2, y: c.y + c.d / 2, z: c.h + c.roof.h + 6 }, 8, "#efe8dc"); }
       state.lastHour = hour;
     }
     if (dt > 0) {
