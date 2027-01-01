@@ -162,12 +162,13 @@
     mast: [18, 18], dock: [17, 17], market: [10, 11], crates: [20, 20], pump: [13, 9], watchspot: [10, 9], sundial: [12, 9], noticeboard: [9, 10], telegraph: [20, 14], watertower: [22, 6], flight: [10, 8], garden: [7, 22],
     catstep: [7, 8], catbench: [12, 9], catpigeons: [12, 9], catmarket: [11, 11],
     carolW: [11, 7], carolE: [13, 7], carolS: [10, 7], chestnuts: [14, 12], chessW: [8, 9], chessE: [10, 9], crane: [21, 18], rockets: [17, 16], rocketview: [16, 17],
+    organdock: [18, 19], organsquare: [9, 13], organdoor: [15, 19],
     iceA: [22, 19], iceB: [25, 19], iceC: [25, 23], iceD: [22, 23], iceE: [23, 20], iceF: [24, 20], iceG: [24, 22], iceH: [23, 22],
   };
   const rinkLit = (m) => m >= 17 * 60 && m < 23 * 60;
   const brazierLit = (m) => m >= 14 * 60 && m < 23 * 60;
   const placeTile = (id) => (byId[id] ? byId[id].doorTile : id === "airship" ? places.mast : places[id]);
-  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", crane: "the dock crane", rockets: "the rocket rack", rocketview: "the rocket rack", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", iceA: "the ice rink", iceB: "the ice rink", iceC: "the ice rink", iceD: "the ice rink", iceE: "the ice rink", iceF: "the ice rink", iceG: "the ice rink", iceH: "the ice rink", airship: "the airship" }[id] || id);
+  const placeName = (id) => (byId[id] ? byId[id].name : { coal: "the coal pile", yard: "the workshop yard", fountain: "the fountain", benchN: "the bench", benchS: "the bench", pigeons: "the square", mast: "the mooring mast", crane: "the dock crane", rockets: "the rocket rack", rocketview: "the rocket rack", organdock: "the docks", organsquare: "the square", organdoor: "the Kettle's front step", dock: "the docks", market: "the square", pump: "the town pump", watchspot: "the fountain", sundial: "the sundial", noticeboard: "the noticeboard", telegraph: "the telegraph pole", watertower: "the water tower", garden: "the vegetable patch", flight: "the square", catstep: "the bakery step", catbench: "the bench", catpigeons: "the square", catmarket: "the square", crates: "the crates", carolW: "the winter fir", carolE: "the winter fir", carolS: "the winter fir", chestnuts: "the chestnut brazier", chessW: "the chess table", chessE: "the chess table", iceA: "the ice rink", iceB: "the ice rink", iceC: "the ice rink", iceD: "the ice rink", iceE: "the ice rink", iceF: "the ice rink", iceG: "the ice rink", iceH: "the ice rink", airship: "the airship" }[id] || id);
 
   // ---------------------------------------------------------------- townsfolk
   const S = (at, steps, label) => ({ at: hm(at), steps, label });
@@ -342,6 +343,18 @@
         S("17:20", [...laps(["iceA", "iceB", "iceC", "iceD"], 3, "Best use of bathwater yet, Mr Sootworth"), { loop: true }], "Skating on the ice rink with Silas"),
         S("19:40", [go("tavern", { stay: 70, say: "Steam all day, and a cold cider at night" }), go("baths")], "An evening at the Kettle"),
         S("21:50", [go("baths")], "Home to sleep"),
+      ],
+    },
+    {
+      id: "clementine", name: "Clementine Reed", role: "Organ grinder", home: "tavern",
+      look: { coat: "#c2902e", trim: "#7a2f3a", skin: "#c99a74", hair: "#2a1a14", hat: "bowler" },
+      sched: [
+        S("08:10", [go("bakery", { stay: 8, say: "A bun for a song, Mr Bunsworth?" }), go("tavern")], "A bun at the bakery"),
+        S("10:05", [go("organdock", { stay: 60, say: "A welcome tune for the Captain", carry: "organ" }), go("tavern", { carry: null })], "Playing the airship in at the docks"),
+        S("12:40", [go("organsquare", { stay: 65, say: "A waltz for the flying machine", carry: "organ" }), go("tavern", { carry: null })], "Playing waltzes in the square"),
+        S("15:00", [go("organsquare", { stay: 55, say: "Buy a bun and I'll play it twice", carry: "organ" }), go("tavern", { carry: null })], "Drumming up trade for the market stall"),
+        S("17:00", [go("organdoor", { stay: 75, say: "Come in, come in, the Kettle's on", carry: "organ" }), go("tavern", { carry: null })], "Playing outside The Rusty Kettle"),
+        S("22:15", [go("tavern")], "Asleep in the room above the Kettle"),
       ],
     },
     {
@@ -1566,6 +1579,7 @@
     if (L.hat === "chef") { ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 20, 5, 4); ctx.fillRect(x - 3, y - 21, 7, 2); }
     if (L.hat === "cap") { ctx.fillStyle = "#3a3a3f"; ctx.fillRect(x - 2, y - 17, 5, 2); ctx.fillRect(p.face > 0 ? x + 2 : x - 4, y - 16, 3, 1); }
     if (L.hat === "bonnet") { ctx.fillStyle = "#e8d8b8"; ctx.fillRect(x - 3, y - 17, 7, 2); ctx.fillRect(x - 3, y - 15, 1, 3); ctx.fillRect(x + 3, y - 15, 1, 3); }
+    if (L.hat === "bowler") { ctx.fillStyle = "#3a2a24"; ctx.fillRect(x - 3, y - 17, 7, 1); ctx.fillRect(x - 2, y - 19, 5, 2); ctx.fillStyle = L.trim; ctx.fillRect(x - 2, y - 18, 5, 1); ctx.fillStyle = "#4f9a84"; ctx.fillRect(p.face > 0 ? x - 2 : x + 2, y - 22, 1, 4); ctx.fillRect(p.face > 0 ? x - 3 : x + 3, y - 22, 1, 2); }
     // carried things
     const hx = p.face > 0 ? x + 4 : x - 6;
     if (p.carry === "coal") { ctx.fillStyle = "#6b4a2a"; ctx.fillRect(hx, y - 8, 3, 4); ctx.fillStyle = "#1e1e22"; ctx.fillRect(hx, y - 9, 3, 1); }
@@ -1605,6 +1619,33 @@
         const ph = (t * 0.6 + (p.x + p.y) * 0.37) % 1;
         const nx = Math.round(x + (p.face > 0 ? 3 : -3) + Math.sin(ph * 6.3) * 2), ny = Math.round(y - 20 - ph * 10);
         ctx.fillStyle = `rgba(255,230,160,${(1 - ph).toFixed(2)})`; ctx.fillRect(nx, ny, 2, 2); ctx.fillRect(nx + 1, ny - 3, 1, 3);
+      }
+    }
+    if (p.carry === "organ") {
+      // a barrel organ on two wheels, pushed ahead on the street; standing she turns the crank and notes drift from the pipes
+      const t = performance.now() / 1000, d = p.face;
+      const ox = d > 0 ? x + 6 : x - 16; // left edge of the case, 11 wide
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(ox, y - 1, 11, 2);
+      ctx.fillStyle = "#5a2a1e"; ctx.fillRect(ox, y - 11, 11, 8); // walnut case
+      ctx.fillStyle = "#8a2420"; ctx.fillRect(ox + 1, y - 9, 9, 5);
+      ctx.fillStyle = "#c9a54a"; ctx.fillRect(ox, y - 11, 11, 1); ctx.fillRect(ox, y - 4, 11, 1); ctx.fillRect(ox + 4, y - 8, 3, 3);
+      ctx.fillStyle = "#8a2420"; ctx.fillRect(ox + 5, y - 7, 1, 1);
+      for (let k = 0; k < 5; k++) { // brass pipes, tallest in the middle
+        const ht = [3, 5, 6, 5, 3][k], hop = !walking && Math.floor(t * 4 + k * 1.7) % 3 === 0 ? 1 : 0;
+        ctx.fillStyle = k % 2 ? "#a8803a" : "#e0c060"; ctx.fillRect(ox + 1 + k * 2, y - 11 - ht - hop, 1, ht + hop);
+      }
+      for (const wx of [ox + 1, ox + 7]) { ctx.fillStyle = "#1e1a18"; ctx.fillRect(wx, y - 3, 3, 3); ctx.fillStyle = "#c9a54a"; ctx.fillRect(wx + 1, y - 2, 1, 1); }
+      const hx0 = d > 0 ? x + 4 : x - 5; // handle, or the crank going round
+      ctx.fillStyle = "#c9a54a";
+      if (walking) ctx.fillRect(hx0, y - 8, 2, 1);
+      else {
+        const a = t * 6;
+        ctx.fillRect(hx0, y - 7, 2, 1); ctx.fillRect(hx0 + (d > 0 ? 0 : 1), Math.round(y - 7 + Math.sin(a) * 2), 1, 1);
+        for (let k = 0; k < 3; k++) {
+          const ph = (t * 0.45 + k / 3) % 1;
+          const nx = Math.round(ox + 5 + Math.sin(ph * 6.3 + k * 2) * 4), ny = Math.round(y - 20 - ph * 15);
+          ctx.fillStyle = `rgba(255,230,160,${(1 - ph).toFixed(2)})`; ctx.fillRect(nx, ny, 2, 2); ctx.fillRect(nx + 1, ny - 3, 1, 3);
+        }
       }
     }
     if (p.carry === "brush") {
